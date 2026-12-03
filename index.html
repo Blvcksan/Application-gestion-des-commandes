@@ -2216,7 +2216,7 @@ class Component extends DCLogic {
   fidId() { try { return window.localStorage.getItem("gc_fid") || ""; } catch (e) { return ""; } }
   fidInit() {
     const on = !!this.fidId();
-    if (on) { this.setState({ fidOn: true, locked: true }); setTimeout(() => this.fidUnlock(true), 400); }
+    if (on) this.setState({ fidOn: true, locked: true });
     try {
       if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
         PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then((ok) => { if (ok) this.setState({ fidCan: true }); }).catch(() => {});
