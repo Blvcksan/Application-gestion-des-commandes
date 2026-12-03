@@ -55,6 +55,27 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <template id="dc-template">
 
 <div style="width: 100%; max-width: 600px; margin: 0 auto; height: 100dvh; box-sizing: border-box; position: relative; background: #2E2E2E; font-family: Inter, system-ui, sans-serif; color: #F5F5F5; display: flex; flex-direction: column; overflow: hidden">
+<sc-if value="{{lockOn}}" hint-placeholder-val="{{ false }}">
+<form onSubmit="{{lockGoPw}}" style="position: absolute; inset: 0; z-index: 88; background: #2E2E2E; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px; gap: 14px; box-sizing: border-box; text-align: center">
+<div style="width: 72px; height: 72px; border-radius: 20px; background: #171717; border: 1px solid #3A3A3A; display: flex; align-items: center; justify-content: center; margin-bottom: 6px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M20 16v2a2 2 0 0 1-2 2h-2"></path><path d="M8 20H6a2 2 0 0 1-2-2v-2"></path><path d="M9 9v1.5"></path><path d="M15 9v1.5"></path><path d="M12 9v4h-1"></path><path d="M9 15.5c1.8 1.4 4.2 1.4 6 0"></path></svg></div>
+<span style="font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: #F5F5F5">Commandes verrouillée</span>
+<sc-if value="{{lockHasMsg}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #F5A524">{{lockMsg}}</span></sc-if>
+<sc-if value="{{lockPwOn}}" hint-placeholder-val="{{ false }}"><input id="gc-lock-pw" type="password" autocomplete="current-password" placeholder="Mot de passe" value="{{authPw}}" onChange="{{setAuthPw}}" style="width: 100%; box-sizing: border-box; border: 1px solid #3A3A3A; border-radius: 14px; background: #171717; padding: 14px 16px; font-family: inherit; font-size: 18px; color: #F5F5F5; min-height: 54px"><button type="submit" style="width: 100%; border: 0; border-radius: 14px; background: #F5F5F5; color: #0A0A0A; font-family: inherit; font-size: 18px; font-weight: 700; min-height: 54px">Entrer</button></sc-if>
+<button type="button" onClick="{{lockFid}}" style="width: 100%; margin-top: 6px; border: 0; border-radius: 14px; background: {{lockFidBg}}; color: {{lockFidFg}}; font-family: inherit; font-size: 18px; font-weight: 700; min-height: 54px">Déverrouiller avec Face ID</button>
+<sc-if value="{{lockPwOff}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{lockShowPw}}" style="border: 0; background: none; padding: 10px; font-family: inherit; font-size: 15px; color: #A3A3A3">Utiliser le mot de passe</button></sc-if>
+</form>
+</sc-if>
+<sc-if value="{{fidAskOn}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 87; background: rgba(0, 0, 0, 0.6); display: flex; align-items: flex-end">
+<div role="dialog" style="width: 100%; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #3A3A3A; padding: 26px 22px max(26px, calc(env(safe-area-inset-bottom) + 16px)); display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 22px; font-weight: 700; color: #F5F5F5">Protéger avec Face ID ?</span>
+<span class="mut" style="font-size: 15px; line-height: 1.4">Face ID sera demandé à chaque fois que tu rouvres l'app après l'avoir fermée. Pas pendant que tu l'utilises.</span>
+<span class="mut" style="font-size: 13px; line-height: 1.4">L'iPhone va te proposer d'enregistrer une « clé d'identification » : accepte.</span>
+<button onClick="{{fidYes}}" style="margin-top: 6px; border: 0; border-radius: 14px; background: #F5F5F5; color: #0A0A0A; font-family: inherit; font-size: 18px; font-weight: 700; min-height: 54px">Activer Face ID</button>
+<button onClick="{{fidNo}}" style="border: 0; background: none; padding: 8px; font-family: inherit; font-size: 15px; color: #A3A3A3">Plus tard</button>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{authOn}}" hint-placeholder-val="{{ false }}">
 <form onSubmit="{{authGo}}" style="position: absolute; inset: 0; z-index: 89; background: #2E2E2E; display: flex; flex-direction: column; justify-content: center; padding: 0 28px; gap: 14px; box-sizing: border-box">
 <div style="width: 64px; height: 64px; border-radius: 18px; background: #171717; border: 1px solid #3A3A3A; display: flex; align-items: center; justify-content: center; margin-bottom: 8px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
@@ -179,6 +200,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </button>
 </nav>
 <sc-if value="{{syncShown}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{syncColor}}"><span style="width: 8px; height: 8px; border-radius: 999px; background: {{syncColor}}; flex-shrink: 0"></span>{{syncText}}</span><button onClick="{{logout}}" style="border: 0; background: none; padding: 6px 0; font-family: inherit; font-size: 13px; color: #A3A3A3; white-space: nowrap">Se déconnecter</button></div></sc-if>
+<sc-if value="{{fidRow}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span class="mut" style="font-size: 13px">{{fidLabel}}</span><button onClick="{{fidToggle}}" style="border: 0; background: none; padding: 6px 0; font-family: inherit; font-size: 13px; color: #F5F5F5; font-weight: 600; white-space: nowrap">{{fidBtn}}</button></div></sc-if>
 <sc-if value="{{storageFull}}" hint-placeholder-val="{{ false }}"><span style="margin-top: 16px; font-size: 12px; color: #F5A524">Mémoire de test pleine : les dernières photos ne seront pas gardées après rechargement.</span></sc-if>
 </div>
 </sc-if>
@@ -1876,6 +1898,7 @@ class Component extends DCLogic {
       tab: "accueil",
       splash: true,
       auth: "", authPw: "", authPw2: "", authErr: "", authBusy: false, syncStatus: "",
+      fidOn: false, locked: false, lockPw: false, lockMsg: "", fidAsk: false, fidCan: false,
       prayOpen: false,
       prayTick: 0,
       prayLoc: null,
@@ -2126,6 +2149,7 @@ class Component extends DCLogic {
     return { sups: sups, cargos: cargos, orders: orders, nextOrderId: id, nextItemId: iid };
   }
   componentDidMount() {
+    this.fidInit();
     this.syncInit();
     this.splashT = setTimeout(() => this.setState({ splash: false }), 2750);
     this.prayT = setInterval(() => this.setState({ prayTick: Date.now() }), 30000);
@@ -2188,6 +2212,71 @@ class Component extends DCLogic {
     this.stopCam();
     try { window.removeEventListener("storage", this.onExtReset); window.removeEventListener("gc-reset", this.onExtReset); } catch (e) {}
   }
+  // ——— Face ID à l'ouverture (clé d'accès de l'iPhone, vérifiée sur l'appareil) ———
+  fidId() { try { return window.localStorage.getItem("gc_fid") || ""; } catch (e) { return ""; } }
+  fidInit() {
+    const on = !!this.fidId();
+    if (on) { this.setState({ fidOn: true, locked: true }); setTimeout(() => this.fidUnlock(true), 400); }
+    try {
+      if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+        PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then((ok) => { if (ok) this.setState({ fidCan: true }); }).catch(() => {});
+      }
+    } catch (e) {}
+  }
+  fidOffer() {
+    let no = false; try { no = window.localStorage.getItem("gc_fid_no") === "1"; } catch (e) {}
+    if (this.fidId() || no) return;
+    setTimeout(() => { if (this.state.fidCan && !this.fidId()) this.setState({ fidAsk: true }); }, 600);
+  }
+  b64u(buf) { let b = ""; new Uint8Array(buf).forEach((x) => { b += String.fromCharCode(x); }); return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  unb64u(s) { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/")); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  async fidEnable() {
+    try {
+      const cred = await navigator.credentials.create({ publicKey: {
+        rp: { name: "Commandes", id: location.hostname },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "Commandes", displayName: "Commandes" },
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
+        timeout: 60000
+      } });
+      if (!cred) throw new Error("none");
+      try { window.localStorage.setItem("gc_fid", this.b64u(cred.rawId)); window.localStorage.removeItem("gc_fid_no"); } catch (e) {}
+      this.setState({ fidOn: true, fidAsk: false, lockMsg: "" });
+    } catch (e) {
+      this.setState({ fidAsk: false });
+    }
+  }
+  fidLater() { try { window.localStorage.setItem("gc_fid_no", "1"); } catch (e) {} this.setState({ fidAsk: false }); }
+  fidDisable() { try { window.localStorage.removeItem("gc_fid"); window.localStorage.setItem("gc_fid_no", "1"); } catch (e) {} this.setState({ fidOn: false }); }
+  async fidUnlock(auto) {
+    if (this.fidBusy) return;
+    const id = this.fidId();
+    if (!id) { this.setState({ locked: false }); return; }
+    this.fidBusy = true;
+    try {
+      const a = await navigator.credentials.get({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rpId: location.hostname,
+        allowCredentials: [{ type: "public-key", id: this.unb64u(id) }],
+        userVerification: "required",
+        timeout: 60000
+      } });
+      if (a) this.setState({ locked: false, lockMsg: "", lockPw: false, authPw: "" });
+    } catch (e) {
+      if (!auto) this.setState({ lockMsg: "Face ID n'a pas marché. Réessaie, ou utilise ton mot de passe." });
+    } finally { this.fidBusy = false; }
+  }
+  async lockWithPw() {
+    const pw = String(this.state.authPw || "");
+    if (!pw) { this.setState({ lockMsg: "Écris ton mot de passe." }); return; }
+    try {
+      const r = await fetch("/api/login", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { this.setState({ lockMsg: j.error || "Mot de passe incorrect." }); return; }
+      this.setState({ locked: false, lockPw: false, lockMsg: "", authPw: "" });
+    } catch (e) { this.setState({ lockMsg: "Pas de connexion Internet : utilise Face ID." }); }
+  }
   // ——— Sauvegarde en ligne (serveur Cloudflare) ———
   syncInit() {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -2222,9 +2311,10 @@ class Component extends DCLogic {
       const r = await fetch("/api/state", { credentials: "same-origin", cache: "no-store" });
       if (r.status === 401) { this.syncOn = false; this.setState({ auth: "login" }); return; }
       const j = await r.json();
-      if (!j.data || this.syncDirty()) { await this.syncPush(true); return; }
+      if (!j.data || this.syncDirty()) { await this.syncPush(true); this.fidOffer(); return; }
       if (j.version !== this.syncVer()) this.syncApply(j.data, j.version);
       this.setState({ syncStatus: "ok" });
+      this.fidOffer();
     } catch (e) { this.setState({ syncStatus: "offline" }); }
   }
   syncApply(data, ver) {
@@ -3724,6 +3814,17 @@ class Component extends DCLogic {
       setAuthPw2: (e) => this.setState({ authPw2: e.target.value, authErr: "" }),
       authGo: (e) => { if (e && e.preventDefault) e.preventDefault(); this.authSubmit(); },
       syncShown: !!s.syncStatus,
+      lockFidBg: s.lockPw ? "#171717" : "#F5F5F5", lockFidFg: s.lockPw ? "#F5F5F5" : "#0A0A0A", lockPwOff: !s.lockPw,
+      lockOn: !!s.locked && !s.auth, lockPwOn: !!s.lockPw, lockMsg: s.lockMsg, lockHasMsg: !!s.lockMsg,
+      lockFid: () => this.fidUnlock(false),
+      lockShowPw: () => this.setState({ lockPw: true, lockMsg: "" }),
+      lockGoPw: (e) => { if (e && e.preventDefault) e.preventDefault(); this.lockWithPw(); },
+      fidAskOn: !!s.fidAsk && !s.locked && !s.auth,
+      fidYes: () => this.fidEnable(), fidNo: () => this.fidLater(),
+      fidRow: !!s.syncStatus && (s.fidCan || s.fidOn),
+      fidLabel: s.fidOn ? "Face ID à l'ouverture : activé" : "Face ID à l'ouverture : désactivé",
+      fidBtn: s.fidOn ? "Désactiver" : "Activer",
+      fidToggle: () => (this.state.fidOn ? this.fidDisable() : this.fidEnable()),
       syncText: ({ ok: "Sauvegardé en ligne", pending: "Sauvegarde en cours…", offline: "Hors connexion : sera sauvegardé au retour du réseau", error: "Sauvegarde en échec : nouvel essai bientôt" })[s.syncStatus] || "",
       syncColor: s.syncStatus === "ok" ? "#22C55E" : (s.syncStatus === "pending" ? "#A3A3A3" : "#F5A524"),
       logout: () => this.authLogout(),
