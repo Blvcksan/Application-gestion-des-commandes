@@ -13,7 +13,8 @@ async function setup(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS app_state (id INTEGER PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, type TEXT NOT NULL, bytes INTEGER NOT NULL, data BLOB NOT NULL, created_at INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS login_fails (id INTEGER PRIMARY KEY, count INTEGER NOT NULL, last_at INTEGER NOT NULL)"),
-    db.prepare("CREATE TABLE IF NOT EXISTS state_backups (day TEXT PRIMARY KEY, data TEXT NOT NULL, saved_at INTEGER NOT NULL)")
+    db.prepare("CREATE TABLE IF NOT EXISTS state_backups (day TEXT PRIMARY KEY, data TEXT NOT NULL, saved_at INTEGER NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS recovery_codes (code_hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL)")
   ]);
   ready = true;
 }
@@ -55,6 +56,24 @@ async function newSession(req, db) {
   return COOKIE + "=" + tok + "; Path=/; Max-Age=" + SESSION_DAYS * 86400 + "; HttpOnly; Secure; SameSite=Lax";
 }
 
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function newCode() { const b = crypto.getRandomValues(new Uint8Array(8)); let c = ""; for (let i = 0; i < 8; i++) c += CODE_CHARS[b[i] % CODE_CHARS.length]; return c.slice(0, 4) + "-" + c.slice(4); }
+const normCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+async function makeCodes(db) {
+  const codes = Array.from({ length: 8 }, newCode);
+  const now = Date.now();
+  await db.batch([db.prepare("DELETE FROM recovery_codes")].concat(await Promise.all(codes.map(async (c) => db.prepare("INSERT INTO recovery_codes (code_hash, created_at) VALUES (?, ?)").bind(await sha256("rc:" + normCode(c)), now)))));
+  return codes;
+}
+async function tooManyFails(db) {
+  const f = await db.prepare("SELECT count, last_at FROM login_fails WHERE id = 1").first();
+  return { f, blocked: !!(f && f.count >= 5 && Date.now() - f.last_at < 5 * 60e3) };
+}
+async function addFail(db, f) {
+  const c = f && Date.now() - f.last_at < 5 * 60e3 ? f.count + 1 : 1;
+  await db.prepare("INSERT INTO login_fails (id, count, last_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET count = excluded.count, last_at = excluded.last_at").bind(c, Date.now()).run();
+}
+
 async function readJson(req) { try { return await req.json(); } catch (e) { return {}; } }
 
 async function api(req, env, url) {
@@ -76,7 +95,8 @@ async function api(req, env, url) {
     const salt = randomHex(16);
     const res = await db.prepare("INSERT OR IGNORE INTO users (id, pass_hash, salt, created_at) VALUES (1, ?, ?, ?)").bind(await hashPassword(pw, salt), salt, Date.now()).run();
     if (!res.meta || !res.meta.changes) return json({ error: "Un mot de passe existe déjà." }, 409);
-    return json({ ok: true }, 200, { "set-cookie": await newSession(req, db) });
+    const codes = await makeCodes(db);
+    return json({ ok: true, codes }, 200, { "set-cookie": await newSession(req, db) });
   }
 
   if (path === "/api/login" && method === "POST") {
@@ -95,9 +115,47 @@ async function api(req, env, url) {
     return json({ ok: true }, 200, { "set-cookie": await newSession(req, db) });
   }
 
+  if (path === "/api/recover" && method === "POST") {
+    const { f, blocked } = await tooManyFails(db);
+    if (blocked) return json({ error: "Trop d'essais. Réessaie dans 5 minutes." }, 429);
+    const body = await readJson(req);
+    const pw = String(body.password || "");
+    if (pw.length < 6) return json({ error: "Le nouveau mot de passe doit faire au moins 6 caractères." }, 400);
+    const h = await sha256("rc:" + normCode(body.code));
+    const row = await db.prepare("SELECT code_hash FROM recovery_codes WHERE code_hash = ?").bind(h).first();
+    if (!row) { await addFail(db, f); return json({ error: "Code de secours incorrect ou déjà utilisé." }, 401); }
+    const salt = randomHex(16);
+    await db.batch([
+      db.prepare("DELETE FROM recovery_codes WHERE code_hash = ?").bind(h),
+      db.prepare("UPDATE users SET pass_hash = ?, salt = ? WHERE id = 1").bind(await hashPassword(pw, salt), salt),
+      db.prepare("DELETE FROM sessions"),
+      db.prepare("DELETE FROM login_fails WHERE id = 1")
+    ]);
+    const left = await db.prepare("SELECT COUNT(*) AS n FROM recovery_codes").first();
+    return json({ ok: true, left: left ? left.n : 0 }, 200, { "set-cookie": await newSession(req, db) });
+  }
+
   // Tout le reste demande d'être connecté.
   const sess = await currentSession(req, db);
   if (!sess) return json({ error: "Non connecté." }, 401);
+
+  if (path === "/api/recovery" && method === "GET") {
+    const r = await db.prepare("SELECT COUNT(*) AS n FROM recovery_codes").first();
+    return json({ left: r ? r.n : 0 });
+  }
+  if (path === "/api/recovery" && method === "POST") {
+    return json({ codes: await makeCodes(db) });
+  }
+  if (path === "/api/password" && method === "POST") {
+    const body = await readJson(req);
+    const user = await db.prepare("SELECT pass_hash, salt FROM users WHERE id = 1").first();
+    if ((await hashPassword(String(body.old || ""), user.salt)) !== user.pass_hash) return json({ error: "Ancien mot de passe incorrect." }, 401);
+    const pw = String(body.password || "");
+    if (pw.length < 6) return json({ error: "Au moins 6 caractères." }, 400);
+    const salt = randomHex(16);
+    await db.prepare("UPDATE users SET pass_hash = ?, salt = ? WHERE id = 1").bind(await hashPassword(pw, salt), salt).run();
+    return json({ ok: true });
+  }
 
   if (path === "/api/logout" && method === "POST") {
     await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(sess.token_hash).run();
