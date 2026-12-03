@@ -24,6 +24,7 @@ input,textarea,select{font-size:16px}
 @keyframes gcblink{50%{opacity:0}}
 @keyframes gcfade{from{opacity:0}to{opacity:1}}
 @keyframes gcfadeout{from{opacity:1}to{opacity:0}}
+@keyframes gcsplash{0%{opacity:1}100%{opacity:0;visibility:hidden}}
 @keyframes gcslideL{from{transform:translateX(40px);opacity:0.3}to{transform:translateX(0);opacity:1}}
 @keyframes gcslideL2{from{transform:translateX(40px);opacity:0.3}to{transform:translateX(0);opacity:1}}
 @keyframes gcslideR{from{transform:translateX(-40px);opacity:0.3}to{transform:translateX(0);opacity:1}}
@@ -54,6 +55,39 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <template id="dc-template">
 
 <div style="width: 100%; max-width: 600px; margin: 0 auto; height: 100dvh; box-sizing: border-box; position: relative; background: #2E2E2E; font-family: Inter, system-ui, sans-serif; color: #F5F5F5; display: flex; flex-direction: column; overflow: hidden">
+<sc-if value="{{splashOn}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 90; background: #2E2E2E; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: gcsplash .5s ease-in 2.2s forwards; pointer-events: none">
+<div style="position: relative; width: 104px; height: 104px">
+<div style="position: absolute; inset: 0; border-radius: 26px; background: #171717; border: 1px solid #3A3A3A; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); animation: gcpop .7s cubic-bezier(.2,.8,.2,1) .1s both">
+<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path><path d="M12 22V12"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="m7.5 4.27 9 5.15"></path></svg>
+</div>
+<span style="position: absolute; inset: 0; border-radius: 26px; border: 3px solid #4ADE80; opacity: 0; animation: gcring 1.1s ease-out .9s 1 forwards"></span>
+<div style="position: absolute; right: -10px; bottom: -10px; width: 40px; height: 40px; border-radius: 999px; background: #22A04B; border: 4px solid #2E2E2E; display: flex; align-items: center; justify-content: center; animation: gcpop .45s cubic-bezier(.2,.8,.2,1) .8s both">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" pathLength="1" style="stroke-dasharray: 1; stroke-dashoffset: 1; animation: gcdraw .35s ease-out 1.1s forwards"></path></svg>
+</div>
+</div>
+</div>
+</sc-if>
+<div aria-hidden="true" style="position: fixed; top: 0; left: 0; right: 0; height: calc(max(8px, calc(env(safe-area-inset-top) + 2px)) + 32px); background: #2E2E2E; z-index: 7; pointer-events: none"></div>
+<button onClick="{{prayToggle}}" aria-label="{{prayAria}}" style="position: fixed; top: max(8px, calc(env(safe-area-inset-top) + 2px)); left: 16px; z-index: 8; display: flex; align-items: center; gap: 6px; padding: 3px 0; min-height: 26px; border: 0; background: none; color: #C4A7FF; font-size: 13px; font-weight: 600; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8 21h16v8H8z M10.4 29v-3.2a1 1 0 0 1 2 0V29z M15 29v-3.2a1 1 0 0 1 2 0V29z M19.6 29v-3.2a1 1 0 0 1 2 0V29z"></path><path d="M9.5 20.4C9.5 16.2 12.6 14.4 16 11.4c3.4 3 6.5 4.8 6.5 9z"></path><rect x="15.5" y="8.6" width="1" height="3.2" rx="0.5"></rect><path fill-rule="evenodd" d="M16 3.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 1 0 0-4.8z M17.1 3.9a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8z"></path><path d="M3.2 29V12.2h3.6V29z M2.6 15.2h4.8v1.1H2.6z M5 7.4l2 4.4H3z"></path><path d="M25.2 29V12.2h3.6V29z M24.6 15.2h4.8v1.1h-4.8z M27 7.4l2 4.4h-4z"></path></svg><span>{{prayNextName}}</span><span style="color: #E2D4FF; font-weight: 700">{{prayNextTime}}</span></button>
+<sc-if value="{{prayOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 44; background: rgba(0, 0, 0, 0.55); display: flex; align-items: flex-start; justify-content: center; padding: max(52px, calc(env(safe-area-inset-top) + 44px)) 16px 0">
+<button onClick="{{prayToggle}}" aria-label="Fermer les horaires de prière" style="position: absolute; inset: 0; border: 0; background: transparent; padding: 0"></button>
+<div role="dialog" aria-label="Horaires de prière" style="position: relative; width: 100%; max-width: 340px; background: #171717; border: 1px solid #3A2F52; border-radius: 22px; padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 10px; animation: gcup .25s ease-out both">
+<div style="display: flex; align-items: center; gap: 10px; color: #C4A7FF"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8 21h16v8H8z M10.4 29v-3.2a1 1 0 0 1 2 0V29z M15 29v-3.2a1 1 0 0 1 2 0V29z M19.6 29v-3.2a1 1 0 0 1 2 0V29z"></path><path d="M9.5 20.4C9.5 16.2 12.6 14.4 16 11.4c3.4 3 6.5 4.8 6.5 9z"></path><rect x="15.5" y="8.6" width="1" height="3.2" rx="0.5"></rect><path fill-rule="evenodd" d="M16 3.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 1 0 0-4.8z M17.1 3.9a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8z"></path><path d="M3.2 29V12.2h3.6V29z M2.6 15.2h4.8v1.1H2.6z M5 7.4l2 4.4H3z"></path><path d="M25.2 29V12.2h3.6V29z M24.6 15.2h4.8v1.1h-4.8z M27 7.4l2 4.4h-4z"></path></svg><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 17px; font-weight: 800; color: #F5F5F5">Prières du jour</span><span style="font-size: 12px; color: #A3A3A3">{{prayPlace}}</span></div></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{prayList}}" as="pr" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: {{pr.bg}}">
+<span style="font-size: 15px; font-weight: {{pr.fw}}; color: {{pr.fg}}">{{pr.name}}</span>
+<span style="font-size: 15px; font-weight: {{pr.fw}}; color: {{pr.fg}}">{{pr.time}}</span>
+</div>
+</sc-for>
+</div>
+<button onClick="{{prayUseLoc}}" style="border-radius: 12px; border: 1px solid #3A2F52; background: #1F1A2B; color: #C4A7FF; font-size: 14px; font-weight: 700; padding: 12px; min-height: 46px">{{prayLocLabel}}</button>
+<span style="font-size: 11px; line-height: 1.4; color: #8E8E93; text-align: center">Calcul : Ligue islamique mondiale (Fajr 18°, Isha 17°), Asr standard.</span>
+</div>
+</div>
+</sc-if>
 <input data-gc-native-cam="1" type="file" accept="image/*" capture="environment" onChange="{{pickNative}}" aria-hidden="true" tabindex="-1" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none">
 
 <div class="scrl" data-gc-screen="1" style="flex-grow: 1; overflow-y: auto; padding: max(52px, calc(env(safe-area-inset-top) + 10px)) 16px 20px; display: flex; flex-direction: column; gap: 12px">
@@ -92,6 +126,14 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
 <span style="font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Notes</span>
 <span class="mut" style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{notesSummary}}</span>
+</div>
+<span style="color: #F5F5F5; display: flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+</button>
+<button onClick="{{goTodo}}" style="border: 0; border-bottom: 1px solid #262626; background: none; padding: 15px 0; display: flex; align-items: center; gap: 16px; text-align: left; width: 100%">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: #171717; border: 1px solid #3A3A3A; color: #F5F5F5; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg></span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Choses à faire</span>
+<span class="mut" style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{todoSummaryColor}}">{{todoSummary}}</span>
 </div>
 <span style="color: #F5F5F5; display: flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
 </button>
@@ -235,10 +277,10 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </div>
 </div>
 <sc-if value="{{segsOn}}" hint-placeholder-val="{{ true }}">
-<div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #171717; border-radius: 999px; padding: 5px; margin: 8px 0 0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); border: 1px solid #262626">
-<span data-gc-pill="1" aria-hidden="true" style="position: absolute; left: 5px; top: 5px; bottom: 5px; width: calc((100% - 18px) / 3); border-radius: 999px; background: #3A3A3A; transform: {{pillX}}; transition: transform .32s cubic-bezier(.2,.8,.2,1); will-change: transform"></span>
+<div style="position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr) minmax(0, 1fr); gap: 4px; background: #171717; border-radius: 999px; padding: 5px; margin: 8px 0 0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); border: 1px solid #262626">
+<span data-gc-pill="1" aria-hidden="true" style="position: absolute; left: {{pillLeft}}; top: 5px; bottom: 5px; width: {{pillW}}; border-radius: 999px; background: #3A3A3A; transition: left .32s cubic-bezier(.2,.8,.2,1), width .32s cubic-bezier(.2,.8,.2,1)"></span>
 <sc-for list="{{segs}}" as="g" hint-placeholder-count="3">
-<button onClick="{{g.pick}}" style="position: relative; z-index: 1; border: 0; border-radius: 999px; padding: 11px 0; min-height: 46px; font-size: 15px; font-weight: 600; white-space: nowrap; background: transparent; color: {{g.fg}}; transition: color .25s">{{g.label}}</button>
+<button onClick="{{g.pick}}" style="position: relative; z-index: 1; border: 0; border-radius: 999px; padding: 11px 0; min-height: 46px; font-size: {{g.fs}}; font-weight: {{g.fw}}; white-space: nowrap; background: transparent; color: {{g.fg}}; transition: color .25s">{{g.label}}</button>
 </sc-for>
 </div>
 </sc-if>
@@ -447,10 +489,20 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <span style="font-size: 20px; font-weight: 700; color: #D4D4D4">Statut :</span>
 <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.01em; color: #4ADE80">{{statusLabel}}</span>
 </div>
-<div style="height: 1px; background: #262626"></div>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+</div>
+
+<div class="card" style="padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 3px"><span class="mut" style="font-size: 12px">Commandée le</span><span style="font-size: 15px; font-weight: 600">{{dOrderDate}}</span></div>
-<div style="display: flex; flex-direction: column; gap: 3px; border-left: 1px solid #3A3A3A; padding-left: 12px"><span class="mut" style="font-size: 12px">{{dPickupTitle}}</span><span style="font-size: 15px; font-weight: 600; color: {{dPickupColor}}">{{dPickupLabel}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><span class="mut" style="font-size: 12px">{{dPickupTitle}}</span><span style="font-size: 15px; font-weight: 600; color: {{dPickupColor}}">{{dPickupLabel}}</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #3A3A3A; padding-left: 14px; min-width: 0">
+<span class="mut" style="font-size: 12px">À récupérer chez</span>
+<div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+<sc-if value="{{dSup.hasPhoto}}" hint-placeholder-val="{{ false }}"><div class="ph" role="img" aria-label="Photo du magasin" style="width: 34px; height: 34px; border-radius: 8px; background-color: #4A4A4A; background-image: {{dSup.photoImg}}; background-size: cover; background-position: center"></div></sc-if>
+<span style="font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere">{{dSup.name}}</span>
+</div>
+<span style="font-size: 13px; line-height: 1.4; color: #D4D4D4; overflow-wrap: anywhere">{{dSup.addr}}</span>
 </div>
 </div>
 
@@ -480,11 +532,18 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 800">{{dMissingTitle}}</span><span style="font-size: 13px; line-height: 1.4; color: #F5D08A">{{dMissingDetail}}</span><sc-if value="{{owedOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 18px; font-weight: 800; color: #FF453A; margin-top: 2px">{{owedShort}}</span></sc-if></span>
 </div>
 </sc-if>
-<sc-if value="{{pickStepOn}}" hint-placeholder-val="{{ false }}">
-<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px">
-<span style="font-size: 17px; font-weight: 800">Vérification sur place</span>
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="display: flex; flex-direction: column; gap: 2px"><span class="h2">La commande</span><sc-if value="{{chkModeOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 17px; font-weight: 800">Vérification sur place</span></sc-if></span>
+<sc-if value="{{orderEditOff}}" hint-placeholder-val="{{ true }}">
+<button aria-label="Modifier la commande" onClick="{{toggleOrderEdit}}" style="width: 36px; height: 36px; border-radius: 999px; border: 1px solid #3A3A3A; background: #171717; color: #D4D4D4; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path></svg></button>
+</sc-if>
+<sc-if value="{{orderEditOn}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 12px; font-weight: 600; color: #F5A524">Modification en cours</span>
+</sc-if>
 </div>
+<div style="display: flex; flex-direction: column">
+<sc-if value="{{chkModeOn}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{chkItems}}" as="ci" hint-placeholder-count="3">
 <div style="display: flex; align-items: center; gap: 12px; border: 1.5px solid {{ci.bd}}; border-radius: 16px; background: {{ci.bg}}; padding: 10px; color: #F5F5F5">
@@ -511,40 +570,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <div style="height: 100%; width: {{chkPct}}; border-radius: 999px; background: {{chkColor}}; transition: width 0.25s"></div>
 </div>
 </div>
-<sc-if value="{{chkAllOn}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{askPickAll}}" style="border-radius: 14px; padding: 16px; border: 0; background: {{chkBtnBg}}; color: #FFFFFF; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{{chkBtnLabel}}</button>
-<sc-if value="{{bilOn}}" hint-placeholder-val="{{ false }}">
-<div style="background: #111111; border: 1px solid #3A3A3A; border-radius: 16px; overflow: hidden; text-align: left">
-<div style="padding: 10px 14px 2px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #A3A3A3">Bilan de paiement</div>
-<div style="padding: 0 14px">
-<sc-for list="{{bilRows}}" as="bu" hint-placeholder-count="3">
-<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid #262626">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><span style="font-size: 14px; color: #D4D4D4">{{bu.label}}</span><span style="font-size: 15px; font-weight: 700; color: {{bu.color}}; white-space: nowrap">{{bu.val}}</span></div>
-<sc-if value="{{bu.hasSub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #C9B48A">{{bu.sub}}</span></sc-if>
-</div>
-</sc-for>
-</div>
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; background: {{bilNetBg}}; border-top: 1px solid {{bilNetBd}}">
-<span style="font-size: 14px; font-weight: 700; color: {{bilNetColor}}">{{bilNetLabel}}</span>
-<span style="font-size: 22px; font-weight: 800; color: {{bilNetColor}}; white-space: nowrap">{{bilNetVal}}</span>
-</div>
-</div>
 </sc-if>
-</sc-if>
-</div>
-</sc-if>
-
-<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: center; justify-content: space-between">
-<span class="h2">La commande</span>
-<sc-if value="{{orderEditOff}}" hint-placeholder-val="{{ true }}">
-<button aria-label="Modifier la commande" onClick="{{toggleOrderEdit}}" style="width: 36px; height: 36px; border-radius: 999px; border: 1px solid #3A3A3A; background: #171717; color: #D4D4D4; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path></svg></button>
-</sc-if>
-<sc-if value="{{orderEditOn}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 12px; font-weight: 600; color: #F5A524">Modification en cours</span>
-</sc-if>
-</div>
-<div style="display: flex; flex-direction: column">
 <sc-if value="{{itemsListOn}}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{items}}" as="it" hint-placeholder-count="3">
 <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid #3A3A3A">
@@ -581,6 +607,28 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <span style="font-size: 13px; font-weight: 600">Total</span>
 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px"><span style="font-size: 20px; font-weight: 800">{{orderTotal}} ¥</span><span style="font-size: 12px; font-weight: 500; color: #A3A3A3">{{orderEur}}</span></div>
 </div>
+<sc-if value="{{chkModeOn}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{chkAllOn}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{askPickAll}}" style="border-radius: 14px; padding: 16px; border: 0; background: {{chkBtnBg}}; color: #FFFFFF; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{{chkBtnLabel}}</button>
+<sc-if value="{{bilOn}}" hint-placeholder-val="{{ false }}">
+<div style="background: #111111; border: 1px solid #3A3A3A; border-radius: 16px; overflow: hidden; text-align: left">
+<div style="padding: 10px 14px 2px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #A3A3A3">Bilan de paiement</div>
+<div style="padding: 0 14px">
+<sc-for list="{{bilRows}}" as="bu" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid #262626">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><span style="font-size: 14px; color: #D4D4D4">{{bu.label}}</span><span style="font-size: 15px; font-weight: 700; color: {{bu.color}}; white-space: nowrap">{{bu.val}}</span></div>
+<sc-if value="{{bu.hasSub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #C9B48A">{{bu.sub}}</span></sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; background: {{bilNetBg}}; border-top: 1px solid {{bilNetBd}}">
+<span style="font-size: 14px; font-weight: 700; color: {{bilNetColor}}">{{bilNetLabel}}</span>
+<span style="font-size: 22px; font-weight: 800; color: {{bilNetColor}}; white-space: nowrap">{{bilNetVal}}</span>
+</div>
+</div>
+</sc-if>
+</sc-if>
+</sc-if>
 </div>
 
 <div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
@@ -619,7 +667,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </div>
 
 <sc-if value="{{cargoStepOn}}" hint-placeholder-val="{{ false }}">
-<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 12px; border-color: #3A2C10">
+<div data-gc-cargo="1" class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 12px; border-color: #3A2C10">
 <div style="display: flex; align-items: center; gap: 8px; color: #F5A524"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg><span style="font-size: 15px; font-weight: 700">À déposer au cargo</span></div>
 <span class="mut" style="font-size: 12px">Choisis le cargo où tu déposes la marchandise</span>
 <div style="display: flex; gap: 6px; flex-wrap: wrap">
@@ -676,6 +724,8 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </button>
 <sc-if value="{{noteSavedOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #4ADE80">✓ Note enregistrée. Tu peux en écrire une nouvelle.</span></sc-if>
 <sc-if value="{{noteEmptyErr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #F5A524">La note est vide : écris quelque chose avant de valider.</span></sc-if>
+<label for="gc-note-title" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Titre de la note</label>
+<input id="gc-note-title" type="text" placeholder="Titre (facultatif)" value="{{noteTitle}}" onChange="{{setNoteTitle}}" style="width: 100%; box-sizing: border-box; border: 1px solid #3A3A3A; border-radius: 14px; background: #171717; padding: 13px 16px; font-family: inherit; font-size: 18px; font-weight: 700; color: #F5F5F5; min-height: 50px">
 <label for="gc-notes" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Nouvelle note</label>
 <sc-if value="{{notesEditOn}}" hint-placeholder-val="{{ true }}">
 <textarea id="gc-notes" placeholder="Écris ce que tu veux ici…" value="{{notesText}}" onChange="{{setNotes}}" onBlur="{{keepCaret}}" onKeyUp="{{keepCaret}}" onClick="{{keepCaret}}" style="flex-grow: 1; width: 100%; min-height: {{notesMinH}}; box-sizing: border-box; border: 1px solid #3A3A3A; border-radius: 16px; background: #171717; padding: 16px; font-family: inherit; font-size: 17px; line-height: 1.55; color: #F5F5F5; resize: none; outline: none"></textarea>
@@ -686,12 +736,49 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </div>
 </sc-if>
 
+<sc-if value="{{isTodo}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{goAccueil}}" style="align-self: flex-start; display: flex; align-items: center; gap: 2px; border: 0; background: none; padding: 8px 0; font-size: 15px; color: #D4D4D4; min-height: 44px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Accueil</button>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Choses à faire</h1>
+<div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 8px; align-items: center">
+<label for="gc-todo" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Nouvelle chose à faire</label>
+<input id="gc-todo" type="text" placeholder="Nouvelle chose à faire…" value="{{todoText}}" onChange="{{setTodoText}}" style="flex-grow: 1; min-width: 0; box-sizing: border-box; border: 1px solid #3A3A3A; border-radius: 14px; background: #262626; padding: 12px 14px; font-family: inherit; font-size: 16px; color: #F5F5F5; min-height: 50px">
+<button onClick="{{todoMic}}" aria-label="{{todoMicLabel}}" aria-pressed="{{todoListeningAria}}" style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 999px; border: 1px solid {{todoMicBd}}; background: {{todoMicBg}}; color: {{todoMicFg}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><path d="M12 19v3"></path></svg></button>
+</div>
+<sc-if value="{{todoMicMsgOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; line-height: 1.4; color: {{todoMicMsgColor}}">{{todoMicMsg}}</span></sc-if>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{todoDates}}" as="d" hint-placeholder-count="4">
+<button onClick="{{d.pick}}" style="border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 600; background: {{d.bg}}; color: {{d.fg}}; border: 1px solid {{d.bd}}; min-height: 38px">{{d.label}}</button>
+</sc-for>
+<label style="position: relative; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 600; background: {{todoOtherBg}}; color: {{todoOtherFg}}; border: 1px solid {{todoOtherBd}}; min-height: 38px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; overflow: hidden"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>{{todoOtherLabel}}<input type="date" value="{{todoDate}}" onChange="{{setTodoDate}}" aria-label="Choisir une date" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0"></label>
+</div>
+<button onClick="{{addTodo}}" style="border: 0; border-radius: 14px; padding: 14px; min-height: 50px; background: {{todoAddBg}}; color: #111111; font-size: 16px; font-weight: 800">Ajouter</button>
+</div>
+<sc-for list="{{todoGroups}}" as="tg" hint-placeholder-count="2">
+<div style="display: flex; align-items: baseline; gap: 8px; margin-top: 8px"><span style="font-size: 16px; font-weight: 800; color: {{tg.color}}">{{tg.title}}</span><span class="mut" style="font-size: 13px; font-weight: 600">{{tg.count}}</span></div>
+<sc-for list="{{tg.items}}" as="td" hint-placeholder-count="2">
+<div class="card" style="padding: 10px 8px 10px 12px; display: flex; align-items: center; gap: 12px">
+<button onClick="{{td.toggle}}" aria-pressed="{{td.pressed}}" aria-label="{{td.aria}}" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 2.5px solid {{td.ring}}; background: {{td.dot}}; color: #FFFFFF; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0">{{td.mark}}</button>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; line-height: 1.4; color: {{td.color}}; text-decoration: {{td.strike}}; overflow-wrap: anywhere">{{td.text}}</span>
+<sc-if value="{{td.hasDate}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: {{td.dateColor}}">{{td.date}}</span></sc-if>
+</div>
+<button onClick="{{td.remove}}" aria-label="Supprimer cette tâche" style="width: 40px; height: 40px; flex-shrink: 0; border: 0; background: none; color: #8E8E93; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+</sc-for>
+</sc-for>
+<sc-if value="{{todoEmpty}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 28px 16px; text-align: center; font-size: 14px; color: #A3A3A3">Rien à faire pour l'instant. Écris ou dicte ta première tâche.</div></sc-if>
+</div>
+</sc-if>
+
 <sc-if value="{{isNotesList}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <button onClick="{{goNotes}}" style="align-self: flex-start; display: flex; align-items: center; gap: 2px; border: 0; background: none; padding: 8px 0; font-size: 15px; color: #D4D4D4; min-height: 44px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Nouvelle note</button>
 <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Mes notes</h1>
 <sc-for list="{{notesList}}" as="nt" hint-placeholder-count="2">
 <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{nt.hasTitle}}" hint-placeholder-val="{{ false }}"><span style="font-size: 17px; font-weight: 800; line-height: 1.3; color: #F5F5F5">{{nt.title}}</span></sc-if>
 <span class="mut" style="font-size: 12px; font-weight: 600">{{nt.date}}</span>
 <span style="font-size: 15px; line-height: 1.5; color: #F5F5F5; white-space: pre-wrap">{{nt.text}}</span>
 </div>
@@ -1268,7 +1355,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </div>
 </sc-if>
 
-<nav aria-label="Navigation principale" style="position: relative; z-index: 12; background: #171717; border-top: 1px solid #3A3A3A; padding: 6px max(14px, env(safe-area-inset-left)) max(26px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; flex-shrink: 0">
+<nav aria-label="Navigation principale" style="background: #171717; border-top: 1px solid #3A3A3A; padding: 6px max(14px, env(safe-area-inset-left)) max(26px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; flex-shrink: 0">
 <button class="nav" onClick="{{goAccueil}}" aria-current="{{aAccueil}}" style="position: relative; border-radius: 14px; background: {{bAccueil}}; color: {{cAccueil}}; font-weight: {{wAccueil}}">
 <span aria-hidden="true" style="position: absolute; top: -7px; left: 50%; transform: translateX(-50%); width: 32px; height: 3px; border-radius: 999px; background: {{iAccueil}}"></span>
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Accueil</button>
@@ -1509,7 +1596,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </div>
 </div>
 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 0 30px; animation: gcup .35s ease-out .4s both">
-<span style="font-size: 22px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.01em">Commande récupérée</span>
+<span style="font-size: 22px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.01em">{{pickAnimTitle}}</span>
 <sc-if value="{{pickAnimMiss}}" hint-placeholder-val="{{ false }}"><span style="font-size: 20px; font-weight: 800; color: #FF453A">{{pickAnimAmount}}</span><span style="font-size: 14px; font-weight: 600; color: #F5D08A">{{pickAnimWhat}}</span></sc-if>
 </div>
 </div>
@@ -1774,7 +1861,18 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = {
-      tab: "commandes",
+      tab: "accueil",
+      splash: true,
+      prayOpen: false,
+      prayTick: 0,
+      prayLoc: null,
+      prayMsg: "",
+      todos: [],
+      todoText: "",
+      todoDate: "",
+      todoListening: false,
+      todoMicMsg: "",
+      noteTitle: "",
       payErr: false,
       notes: "",
       notesSaved: [],
@@ -2015,6 +2113,48 @@ class Component extends DCLogic {
     return { sups: sups, cargos: cargos, orders: orders, nextOrderId: id, nextItemId: iid };
   }
   componentDidMount() {
+    this.splashT = setTimeout(() => this.setState({ splash: false }), 2750);
+    this.prayT = setInterval(() => this.setState({ prayTick: Date.now() }), 30000);
+    // Retour en arrière : glisser depuis la tranche gauche de l'écran, comme sur iPhone
+    const EDGE = 20;
+    const screenEl = () => document.querySelector("[data-gc-screen]");
+    const backBtn = () => { const sc = screenEl(); if (!sc) return null; const ps = sc.querySelectorAll('button path[d="m15 18-6-6 6-6"]'); for (let i = 0; i < ps.length; i++) { const b = ps[i].closest("button"); if (b && b.offsetParent !== null) return b; } return null; };
+    const canBack = () => !!backBtn() || this.state.tab === "nouvelle";
+    const dialogOpen = () => !!document.querySelector('[role="dialog"], [role="alertdialog"]');
+    const resetEl = (el) => { if (!el) return; el.style.transition = ""; el.style.transform = ""; el.style.boxShadow = ""; };
+    this.edgeStart = (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (t.clientX > EDGE || dialogOpen() || !canBack()) return;
+      this.edge = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0, mode: null, el: screenEl() };
+    };
+    this.edgeMove = (e) => {
+      const g = this.edge; if (!g || !e.touches || !e.touches[0]) return;
+      const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if (g.mode === null) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; if (dx > 0 && Math.abs(dx) > Math.abs(dy)) g.mode = "h"; else { this.edge = null; return; } }
+      if (e.cancelable) e.preventDefault();
+      g.dx = Math.max(0, dx);
+      if (g.el) { g.el.style.transition = "none"; g.el.style.transform = "translateX(" + g.dx + "px)"; g.el.style.boxShadow = "-14px 0 28px rgba(0, 0, 0, 0.45)"; }
+    };
+    this.edgeEnd = () => {
+      const g = this.edge; this.edge = null; if (!g || g.mode !== "h") return;
+      const W = window.innerWidth || 390, fast = g.dx > 50 && Date.now() - g.t < 280;
+      const el = g.el;
+      if (g.dx > W * 0.32 || fast) {
+        if (el) { el.style.transition = "transform .2s ease-out"; el.style.transform = "translateX(" + W + "px)"; }
+        setTimeout(() => {
+          const b = backBtn();
+          if (b) b.click(); else if (this.state.tab === "nouvelle") this.setState({ tab: "commandes" });
+          setTimeout(() => { if (el) { el.style.transition = "none"; el.style.transform = "translateX(-24px)"; el.style.boxShadow = ""; requestAnimationFrame(() => { el.style.transition = "transform .18s ease-out"; el.style.transform = "translateX(0)"; setTimeout(() => resetEl(el), 200); }); } }, 20);
+        }, 190);
+      } else if (el) { el.style.transition = "transform .2s ease-out"; el.style.transform = "translateX(0)"; setTimeout(() => resetEl(el), 220); }
+    };
+    try {
+      document.addEventListener("touchstart", this.edgeStart, { passive: true });
+      document.addEventListener("touchmove", this.edgeMove, { passive: false });
+      document.addEventListener("touchend", this.edgeEnd, { passive: true });
+      document.addEventListener("touchcancel", this.edgeEnd, { passive: true });
+    } catch (e) {}
     this.onExtReset = (e) => {
       if (e && e.type === "storage" && !(e.key === "gc_maquette_v1" && e.newValue === null)) return;
       this.buf = {};
@@ -2026,11 +2166,13 @@ class Component extends DCLogic {
     try { window.addEventListener("storage", this.onExtReset); window.addEventListener("gc-reset", this.onExtReset); } catch (e) {}
   }
   componentWillUnmount() {
+    try { clearInterval(this.prayT); } catch (e) {}
+    try { document.removeEventListener("touchstart", this.edgeStart); document.removeEventListener("touchmove", this.edgeMove); document.removeEventListener("touchend", this.edgeEnd); document.removeEventListener("touchcancel", this.edgeEnd); } catch (e) {}
     this.stopCam();
     try { window.removeEventListener("storage", this.onExtReset); window.removeEventListener("gc-reset", this.onExtReset); } catch (e) {}
   }
   persistKeys() {
-    return ["capExtra", "moreSC", "seeded", "notes", "notesSaved", "supGone", "cargoGone", "trashSups", "trashCargos", "orders", "sups", "cargos", "supPhoto", "log", "nextOrderId", "nextItemId", "supForm", "cargoForm", "lines", "newSup", "npMethod", "npAmount", "npExtra", "npProofs", "galPhotos", "trashPhotos"];
+    return ["capExtra", "moreSC", "seeded", "notes", "notesSaved", "supGone", "cargoGone", "trashSups", "trashCargos", "orders", "sups", "cargos", "supPhoto", "log", "nextOrderId", "nextItemId", "supForm", "cargoForm", "lines", "newSup", "npMethod", "npAmount", "npExtra", "npProofs", "galPhotos", "trashPhotos", "todos", "noteTitle", "prayLoc"];
   }
   componentDidUpdate() {
     this.syncCam();
@@ -2132,6 +2274,28 @@ class Component extends DCLogic {
       note(784, t0, 0.32, 0.45);
       note(1175, t0 + 0.11, 0.36, 0.6);
     } catch (e) {}
+  }
+  prayerTimes(y, m, d, lat, lng, tz) {
+    const dr = Math.PI / 180, sin = (x) => Math.sin(x * dr), cos = (x) => Math.cos(x * dr), tan = (x) => Math.tan(x * dr);
+    const asin = (x) => Math.asin(x) / dr, acos = (x) => Math.acos(Math.max(-1, Math.min(1, x))) / dr, atan2 = (a, b) => Math.atan2(a, b) / dr, acot = (x) => Math.atan(1 / x) / dr;
+    const fa = (a) => a - 360 * Math.floor(a / 360), fh = (h) => h - 24 * Math.floor(h / 24);
+    let Y = y, M = m; if (M <= 2) { Y -= 1; M += 12; }
+    const A = Math.floor(Y / 100), B = 2 - A + Math.floor(A / 4);
+    const jd0 = Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + d + B - 1524.5 - lng / (15 * 24);
+    const sun = (jd) => { const D = jd - 2451545, g = fa(357.529 + 0.98560028 * D), q = fa(280.459 + 0.98564736 * D), L = fa(q + 1.915 * sin(g) + 0.02 * sin(2 * g)), e = 23.439 - 0.00000036 * D, RA = atan2(cos(e) * sin(L), cos(L)) / 15; return { decl: asin(sin(e) * sin(L)), eqt: q / 15 - fh(RA) }; };
+    const mid = (t) => fh(12 - sun(jd0 + t).eqt);
+    const ang = (a, t, ccw) => { const dc = sun(jd0 + t).decl, n = mid(t), T = acos((-sin(a) - sin(dc) * sin(lat)) / (cos(dc) * cos(lat))) / 15; return n + (ccw ? -T : T); };
+    const asr = (t) => { const dc = sun(jd0 + t).decl; return ang(-acot(1 + tan(Math.abs(lat - dc))), t); };
+    const r = [["Fajr", ang(18, 5 / 24, true)], ["Dhuhr", mid(12 / 24) + 1 / 60], ["Asr", asr(13 / 24)], ["Maghrib", ang(0.833, 18 / 24)], ["Isha", ang(17, 18 / 24)]];
+    return r.map((x) => [x[0], Math.round((x[1] + tz - lng / 15) * 60)]);
+  }
+  pillGeo(pos) {
+    const W = [1, 1.28, 1], T = W[0] + W[1] + W[2];
+    const geo = (i) => { let a = 0; for (let k = 0; k < i; k++) a += W[k]; return { a: a / T, g: i * 4, w: W[i] / T }; };
+    const p = Math.max(0, Math.min(2, pos)), i0 = Math.floor(p), i1 = Math.min(2, i0 + 1), f = p - i0;
+    const A = geo(i0), B = geo(i1);
+    const a = A.a + (B.a - A.a) * f, g = A.g + (B.g - A.g) * f, w = A.w + (B.w - A.w) * f;
+    return { left: "calc(5px + (100% - 18px) * " + a.toFixed(5) + " + " + g.toFixed(2) + "px)", width: "calc((100% - 18px) * " + w.toFixed(5) + ")" };
   }
   playPickAnim(ms) {
     if (this.animT) clearTimeout(this.animT);
@@ -2497,7 +2661,7 @@ class Component extends DCLogic {
         track: (() => { const lvl = o.status === "shipped" ? 3 : o.status === "picked" ? 2 : 1; const cur = o.status === "picked" ? "#60A5FA" : o.pickup < TODAY ? "#FF453A" : "#F5A524"; return [0, 1, 2].map((i) => { const done = i < lvl, now = i === lvl && lvl < 3; return { lineShow: i === 0 ? "none" : "block", line: i < lvl ? "#4ADE80" : i === lvl ? cur : "#3A3A3A", bg: done ? "#4ADE80" : now ? "#171717" : "#171717", bd: done ? "#4ADE80" : now ? cur : "#4A4A4A" }; }); })(),
         v4Bg: o.status !== "ordered" ? "#171717" : o.pickup < TODAY ? "#2B1110" : o.pickup === TODAY ? "#2A2010" : "#171717",
         v4Bd: o.status === "picked" ? "#1D3A5C" : o.status !== "ordered" ? "#3A3A3A" : o.pickup < TODAY ? "#7A1A16" : o.pickup === TODAY ? "#4F3A12" : "#3A3A3A",
-        whenShort: o.status === "shipped" ? (o.cargoKey ? cargoName(o.cargoKey) : "") : o.status === "picked" ? "à déposer" : o.pickup < TODAY ? "depuis le " + fmtD(o.pickup) : o.pickup === TODAY ? "auj. · " + fmtD(o.pickup) : o.pickup === TOMORROW ? "demain · " + fmtD(o.pickup) : fmtD(o.pickup), qIcon: o.status === "picked" ? "🚚" : "✓", hasQuick: o.status !== "shipped" && !o.deleted, qLabel: o.status === "picked" ? "🚚  Déposer au cargo" : "✓  Récupérée", qBg: "#22A04B", quick: () => { const ship = o.status === "picked"; const miss = ship && this.owedOf(o).lines.length > 0; this.setState({ quickAsk: { id: o.id, kind: ship ? "ship" : "pick" }, quickCargo: this.state.cargos.length === 1 ? this.state.cargos[0].key : null, quickErr: false, shipCount: miss ? 4 : 0 }); if (miss) this.startShipCount(); }, subline: supOf(o.supKey).name, day: (o.status === "shipped" && o.shippedAt ? o.shippedAt : o.status === "picked" && o.pickedAt ? o.pickedAt : o.pickup).slice(8, 10), mon: ["JANV", "FÉVR", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"][parseInt((o.status === "shipped" && o.shippedAt ? o.shippedAt : o.status === "picked" && o.pickedAt ? o.pickedAt : o.pickup).slice(5, 7), 10) - 1], open: openOrder(o.id) }, styleOf(ls.k, ls.lvl), { status: ls.st });
+        whenShort: o.status === "shipped" ? (o.cargoKey ? cargoName(o.cargoKey) : "") : o.status === "picked" ? "à déposer" : o.pickup < TODAY ? "depuis le " + fmtD(o.pickup) : o.pickup === TODAY ? "auj. · " + fmtD(o.pickup) : o.pickup === TOMORROW ? "demain · " + fmtD(o.pickup) : fmtD(o.pickup), qIcon: o.status === "picked" ? "🚚" : "✓", hasQuick: o.status !== "shipped" && !o.deleted, qLabel: o.status === "picked" ? "🚚  Déposer au cargo" : "✓  Récupérée", qBg: "#22A04B", quick: () => { if (o.status === "picked") { openOrder(o.id)(); setTimeout(() => { try { const el = document.querySelector("[data-gc-cargo]"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 250); return; } const ship = o.status === "picked"; const miss = ship && this.owedOf(o).lines.length > 0; this.setState({ quickAsk: { id: o.id, kind: ship ? "ship" : "pick" }, quickCargo: this.state.cargos.length === 1 ? this.state.cargos[0].key : null, quickErr: false, shipCount: miss ? 4 : 0 }); if (miss) this.startShipCount(); }, subline: supOf(o.supKey).name, day: (o.status === "shipped" && o.shippedAt ? o.shippedAt : o.status === "picked" && o.pickedAt ? o.pickedAt : o.pickup).slice(8, 10), mon: ["JANV", "FÉVR", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"][parseInt((o.status === "shipped" && o.shippedAt ? o.shippedAt : o.status === "picked" && o.pickedAt ? o.pickedAt : o.pickup).slice(5, 7), 10) - 1], open: openOrder(o.id) }, styleOf(ls.k, ls.lvl), { status: ls.st });
     };
     const coursList = live.filter((o) => o.status !== "shipped").map(card).sort((x, y) => x.rank - y.rank || (x.pickup < y.pickup ? -1 : x.pickup > y.pickup ? 1 : x._i - y._i));
     const finiList = live.filter((o) => o.status === "shipped").map(card);
@@ -2517,7 +2681,7 @@ class Component extends DCLogic {
     const orderGroups = shown.length ? [{ title: "", orders: shown, count: String(shown.length), countLabel: "" }] : [];
     const segs = [["cmd", "Commandées"], ["rec", "À récupérer"], ["dep", "À déposer"]].map((x) => {
       const a = x[0] === fv;
-      return { label: x[1], bg: a ? "#3A3A3A" : "transparent", fg: a ? "#F5F5F5" : "#A3A3A3", shadow: "none", pick: () => this.setState({ filter: x[0] }) };
+      return { label: x[1], fs: x[0] === "rec" ? "16.5px" : "15px", fw: x[0] === "rec" ? "700" : "600", bg: a ? "#3A3A3A" : "transparent", fg: a ? "#F5F5F5" : "#A3A3A3", shadow: "none", pick: () => this.setState({ filter: x[0] }) };
     });
     const daysLeft = (d) => { try { const a = new Date(d + "T00:00:00Z"), b = new Date(TODAY + "T00:00:00Z"); return Math.max(0, 30 - Math.round((b - a) / 86400000)); } catch (e) { return 30; } };
     const leftTxt = (d) => { const n = daysLeft(d); return n <= 1 ? "dernier jour" : n + " jours restants"; };
@@ -2713,8 +2877,9 @@ class Component extends DCLogic {
         const id = s.nextOrderId;
         const totKnown = oi.every((x) => x.price !== null);
         this.buf = {};
-        this.playDing("order");
+        this.playDing("pick"); this.playPickAnim(1700);
         this.setState({
+          pickAnim: { k: Date.now(), miss: "", what: "", title: "Commande passée" },
           log: this.logEntries([{ label: "Commande créée", before: "", after: "", order: names(oi) + " · " + pickSup.name + (totKnown ? " · " + this.fmt(totalOf(oi)) + " ¥" : "") }]),
           orders: s.orders.concat([{ id: id, supKey: pickSup.key, orderDate: TODAY, pickup: s.newPickup || TODAY, oi: oi, photos: { prod: srcs.length + s.npProofs.prod.length, chat: s.npProofs.chat.length, bon: s.npProofs.bon.length, autre: (s.npProofs.autre || []).length }, srcs: srcs.concat(s.npProofs.prod), proofs: { prod: srcs.concat(s.npProofs.prod), chat: s.npProofs.chat.slice(), bon: s.npProofs.bon.slice(), autre: (s.npProofs.autre || []).slice() }, payMethod: s.npMethod, payAmount: String(paidN), payParts: [{ method: s.npMethod, amount: s.npAmount }].concat(s.npExtra || []).filter((x) => paidOf(x.amount) > 0), paidAt: paidN > 0 ? TODAY : undefined, notes: "", status: "ordered", deleted: false }]),
           nextOrderId: id + 1, nextItemId: iid,
@@ -2727,6 +2892,82 @@ class Component extends DCLogic {
     };
     return {
       rateSrc: RATE_SRC, rateEurCny: fr(RATE, 4), rateCnyEur: fr(1 / RATE, 4), rate100: fr(100 / RATE, 2),
+      ...(() => {
+        const L = s.prayLoc && typeof s.prayLoc.lat === "number" ? s.prayLoc : { lat: 23.13, lng: 113.26, name: "Canton (par défaut)" };
+        const now = new Date(), tz = -now.getTimezoneOffset() / 60;
+        const fmtT = (mins) => { const h = Math.floor(mins / 60) % 24, mi = mins % 60; return h + " h " + String(mi).padStart(2, "0"); };
+        const today = this.prayerTimes(now.getFullYear(), now.getMonth() + 1, now.getDate(), L.lat, L.lng, tz);
+        const tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const tomorrow = this.prayerTimes(tm.getFullYear(), tm.getMonth() + 1, tm.getDate(), L.lat, L.lng, tz);
+        const nowM = now.getHours() * 60 + now.getMinutes();
+        let idx = today.findIndex((x) => x[1] > nowM);
+        const next = idx >= 0 ? today[idx] : tomorrow[0];
+        const nextName = idx >= 0 ? next[0] : "Fajr demain";
+        return {
+          prayNextName: nextName, prayNextTime: fmtT(next[1]),
+          prayAria: "Prochaine prière : " + nextName + " à " + fmtT(next[1]) + ". Voir les horaires du jour",
+          prayOpen: !!s.prayOpen, prayToggle: () => this.setState({ prayOpen: !this.state.prayOpen, prayMsg: "" }),
+          prayPlace: (s.prayMsg ? s.prayMsg : L.name),
+          prayList: today.map((x, i) => { const on = i === idx; return { name: x[0], time: fmtT(x[1]), bg: on ? "#2A2140" : "transparent", fg: on ? "#E2D4FF" : (x[1] <= nowM ? "#8E8E93" : "#F5F5F5"), fw: on ? "800" : "600" }; }),
+          prayLocLabel: s.prayLoc ? "Mettre à jour ma position" : "Utiliser ma position",
+          prayUseLoc: () => {
+            try {
+              if (!navigator.geolocation) { this.setState({ prayMsg: "Position indisponible : horaires de Canton" }); return; }
+              this.setState({ prayMsg: "Recherche de ta position…" });
+              navigator.geolocation.getCurrentPosition((pos) => { const la = Math.round(pos.coords.latitude * 100) / 100, lo = Math.round(pos.coords.longitude * 100) / 100; this.setState({ prayLoc: { lat: la, lng: lo, name: "Ma position (" + la + ", " + lo + ")" }, prayMsg: "" }); }, () => this.setState({ prayMsg: "Position refusée : horaires de Canton" }), { enableHighAccuracy: false, timeout: 15000, maximumAge: 3600000 });
+            } catch (e) { this.setState({ prayMsg: "Position indisponible : horaires de Canton" }); }
+          }
+        };
+      })(),
+      isTodo: t === "todo", goTodo: () => this.setState(Object.assign({ tab: "todo" }, closeAll)),
+      todoText: s.todoText || "", setTodoText: (e) => this.setState({ todoText: e.target.value, todoMicMsg: s.todoListening ? s.todoMicMsg : "" }),
+      todoDate: s.todoDate || "", setTodoDate: (e) => this.setState({ todoDate: e.target.value || "" }),
+      todoDates: [["", "Sans date"], [TODAY, "Aujourd'hui"], [TOMORROW, "Demain"], [AFTER, "Après-demain"]].map((d) => { const a = (s.todoDate || "") === d[0]; return { label: d[1], bg: a ? "#F5F5F5" : "#171717", fg: a ? "#111111" : "#F5F5F5", bd: a ? "#F5F5F5" : "#4A4A4A", pick: () => this.setState({ todoDate: d[0] }) }; }),
+      todoOtherLabel: s.todoDate && [TODAY, TOMORROW, AFTER].indexOf(s.todoDate) < 0 ? dayName(s.todoDate) + " " + fmtD(s.todoDate) : "Autre jour",
+      todoOtherBg: s.todoDate && [TODAY, TOMORROW, AFTER].indexOf(s.todoDate) < 0 ? "#F5F5F5" : "#171717",
+      todoOtherFg: s.todoDate && [TODAY, TOMORROW, AFTER].indexOf(s.todoDate) < 0 ? "#111111" : "#F5F5F5",
+      todoOtherBd: s.todoDate && [TODAY, TOMORROW, AFTER].indexOf(s.todoDate) < 0 ? "#F5F5F5" : "#4A4A4A",
+      todoAddBg: String(s.todoText || "").trim() ? "#F5F5F5" : "#6B6B6B",
+      addTodo: () => { const txt = String(s.todoText || "").trim(); if (!txt) { this.setState({ todoMicMsg: "Écris ou dicte d'abord ce que tu dois faire." }); return; } if (this.rec) { try { this.rec.stop(); } catch (e) {} } this.setState({ todos: [{ id: Date.now(), text: txt, date: s.todoDate || "", done: false }].concat(s.todos || []), todoText: "", todoMicMsg: "" }); },
+      todoListeningAria: s.todoListening ? "true" : "false",
+      todoMicLabel: s.todoListening ? "Arrêter la dictée" : "Dicter à la voix",
+      todoMicBg: s.todoListening ? "#FF453A" : "#171717", todoMicFg: s.todoListening ? "#FFFFFF" : "#F5F5F5", todoMicBd: s.todoListening ? "#FF453A" : "#4A4A4A",
+      todoMicMsgOn: !!s.todoListening || !!s.todoMicMsg,
+      todoMicMsg: s.todoListening ? "Je t'écoute… parle maintenant, puis touche le micro pour arrêter." : (s.todoMicMsg || ""),
+      todoMicMsgColor: s.todoListening ? "#4ADE80" : "#D4D4D4",
+      todoMic: () => {
+        if (this.rec) { try { this.rec.stop(); } catch (e) {} return; }
+        const field = (() => { try { return document.getElementById("gc-todo"); } catch (e) { return null; } })();
+        const standalone = (() => { try { return !!(navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)); } catch (e) { return false; } })();
+        const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
+        const useKeyboard = (msg) => { try { if (field) { field.focus(); const n = String(field.value || "").length; field.setSelectionRange(n, n); } } catch (e) {} this.setState({ todoListening: false, todoMicMsg: msg || "Le clavier est ouvert : touche le micro du clavier (en bas à droite) et parle. Le texte s'écrit tout seul." }); };
+        if (standalone || !SR) { useKeyboard(); return; }
+        let r;
+        try { r = new SR(); } catch (e) { useKeyboard(); return; }
+        r.lang = "fr-FR"; r.interimResults = true; r.continuous = false;
+        const base = String(this.state.todoText || "").trim();
+        r.onresult = (ev) => { let txt = ""; for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript; this.setState({ todoText: (base ? base + " " : "") + txt.trim() }); };
+        r.onerror = (ev) => { const err = ev && ev.error; this.rec = null; if (err === "no-speech") { this.setState({ todoListening: false, todoMicMsg: "Je n'ai rien entendu. Touche le micro et parle." }); return; } useKeyboard(); };
+        r.onend = () => { this.rec = null; this.setState({ todoListening: false }); };
+        this.rec = r;
+        try { r.start(); this.setState({ todoListening: true, todoMicMsg: "" }); } catch (e) { this.rec = null; useKeyboard(); }
+      },
+      todoGroups: (() => {
+        const all = (s.todos || []).slice();
+        const label = (d) => (d === TODAY ? "Aujourd'hui" : d === TOMORROW ? "Demain" : dayName(d) + " " + fmtD(d));
+        const mk = (x) => ({ text: x.text, hasDate: !!x.date, date: x.date ? (x.date < TODAY && !x.done ? "Prévu " + label(x.date) : label(x.date)) : "", dateColor: x.done ? "#8E8E93" : x.date && x.date < TODAY ? "#FF453A" : x.date === TODAY ? "#4ADE80" : "#A3A3A3",
+          color: x.done ? "#8E8E93" : "#F5F5F5", strike: x.done ? "line-through" : "none", ring: x.done ? "#22A04B" : "#6B6B6B", dot: x.done ? "#22A04B" : "transparent", mark: x.done ? "✓" : "", pressed: x.done ? "true" : "false", aria: x.done ? "Marquer comme pas fait : " + x.text : "Marquer comme fait : " + x.text,
+          toggle: () => this.setState({ todos: (this.state.todos || []).map((y) => (y.id === x.id ? Object.assign({}, y, { done: !y.done }) : y)) }),
+          remove: () => this.setState({ todos: (this.state.todos || []).filter((y) => y.id !== x.id) }) });
+        const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : b.id - a.id);
+        const open = all.filter((x) => !x.done);
+        const G = [["En retard", "#FF453A", open.filter((x) => x.date && x.date < TODAY).sort(byDate)], ["Aujourd'hui", "#4ADE80", open.filter((x) => x.date === TODAY)], ["À venir", "#F5F5F5", open.filter((x) => x.date && x.date > TODAY).sort(byDate)], ["Sans date", "#D4D4D4", open.filter((x) => !x.date)], ["Fait", "#8E8E93", all.filter((x) => x.done)]];
+        return G.filter((g) => g[2].length).map((g) => ({ title: g[0], color: g[1], count: String(g[2].length), items: g[2].map(mk) }));
+      })(),
+      todoEmpty: !(s.todos || []).length,
+      todoSummary: (() => { const open = (s.todos || []).filter((x) => !x.done); const late = open.filter((x) => x.date && x.date < TODAY).length; const today = open.filter((x) => x.date === TODAY).length; if (!open.length) return "Rien à faire"; return open.length + " à faire" + (late ? " · " + late + " en retard" : "") + (today ? " · " + today + " aujourd'hui" : ""); })(),
+      todoSummaryColor: (s.todos || []).some((x) => !x.done && x.date && x.date < TODAY) ? "#FF453A" : "#A3A3A3",
+      splashOn: !!s.splash,
       isNotes: t === "notes", goNotes: () => this.setState(Object.assign({ tab: "notes", noteFlash: false, noteEmpty: false }, closeAll)),
       notesText: s.notes || "",
       notesMinH: "480px",
@@ -2739,7 +2980,7 @@ class Component extends DCLogic {
       noteDraftLabel: String(s.notes || "").trim() ? "Brouillon enregistré" : "",
       noteDraftColor: "#A3A3A3",
       noteSavedOn: !!s.noteFlash, noteEmptyErr: !!s.noteEmpty,
-      saveNote: () => { const txt = String(s.notes || "").replace(/\s+$/, ""); if (!txt.trim()) { this.setState({ noteEmpty: true, noteFlash: false }); return; } this.caretPos = null; this.setState({ notesCaret: null, notesSaved: [{ id: Date.now(), text: txt, date: this.stamp() }].concat(s.notesSaved || []), notes: "", noteFlash: true, noteEmpty: false }); },
+      saveNote: () => { const txt = String(s.notes || "").replace(/\s+$/, ""); if (!txt.trim()) { this.setState({ noteEmpty: true, noteFlash: false }); return; } this.caretPos = null; this.setState({ notesCaret: null, notesSaved: [{ id: Date.now(), title: String(s.noteTitle || "").trim(), text: txt, date: this.stamp() }].concat(s.notesSaved || []), notes: "", noteTitle: "", noteFlash: true, noteEmpty: false }); },
       calcOn: !!s.calcOn,
       openCalc: () => this.setState({ calcOn: true }),
       closeCalc: () => this.setState({ calcOn: false }),
@@ -2765,7 +3006,8 @@ class Component extends DCLogic {
       calcInsert: () => { const r = this.calcEval(s.calcExpr || ""); if (r === null) { this.setState({ calcOn: false }); return; } const line = (s.calcExpr && !s.calcDone && /\d[+\-×÷]\d/.test(s.calcExpr) ? s.calcExpr.replace(/-/g, "−").replace(/\./g, ",") + " = " : "") + String(r).replace(".", ","); const cur = String(s.notes || ""); const c = s.notesCaret === null || s.notesCaret === undefined ? cur.length : Math.min(s.notesCaret, cur.length); const before = cur.slice(0, c), after = cur.slice(c); const sep = before && !/[\s\n]$/.test(before) ? " " : ""; const sep2 = after && !/^[\s\n]/.test(after) ? " " : ""; const ins = sep + line + sep2; this.caretPos = c + sep.length + line.length; this.setState({ notes: before + ins + after, notesCaret: c + sep.length + line.length, calcExpr: "", calcDone: false, noteFlash: false }); },
       isNotesList: t === "noteslist", goNotesList: () => this.setState({ tab: "noteslist", noteFlash: false }),
       notesCount: String((s.notesSaved || []).length),
-      notesList: (s.notesSaved || []).map((n) => ({ date: n.date, text: n.text })),
+      notesList: (s.notesSaved || []).map((n) => ({ date: n.date, text: n.text, title: n.title || "", hasTitle: !!n.title })),
+      setNoteTitle: (e) => this.setState({ noteTitle: e.target.value, noteFlash: false }),
       notesListEmpty: !(s.notesSaved || []).length,
       notesSummary: (() => { const n = (s.notesSaved || []).length; const d = String(s.notes || "").trim(); return (n ? n + (n > 1 ? " notes" : " note") : "Aucune note") + (d ? " · brouillon en cours" : ""); })(),
       isAccueil: t === "accueil", isCommandes: t === "commandes", isDetail: t === "detail",
@@ -2852,7 +3094,7 @@ class Component extends DCLogic {
         st.el.style.transition = "none";
         st.el.style.transform = "translateX(" + (edge ? dx * 0.25 : dx) + "px)";
         st.el.style.opacity = String(1 - Math.min(0.35, Math.abs(dx) / 900));
-        if (st.pill && k >= 0) { const w = st.el.offsetWidth || 360; const pos = Math.max(0, Math.min(2, k - (edge ? dx * 0.25 : dx) / w)); st.pill.style.transition = "none"; st.pill.style.transform = "translateX(calc(" + pos + " * (100% + 4px)))"; }
+        if (st.pill && k >= 0) { const w = st.el.offsetWidth || 360; const pos = Math.max(0, Math.min(2, k - (edge ? dx * 0.25 : dx) / w)); st.pill.style.transition = "none"; Object.assign(st.pill.style, this.pillGeo(pos)); }
       },
       swEnd: () => {
         const st = this.sw; this.sw = null; if (!st || !st.el) return;
@@ -2861,7 +3103,7 @@ class Component extends DCLogic {
         const n = dx < 0 ? k + 1 : k - 1;
         const fast = Math.abs(dx) / Math.max(1, Date.now() - st.t) > 0.5;
         const ok = st.mode === "h" && k >= 0 && n >= 0 && n < order.length && (Math.abs(dx) > 90 || (fast && Math.abs(dx) > 40));
-        const pillTo = (i) => { if (st.pill) { st.pill.style.transition = "transform .32s cubic-bezier(.2,.8,.2,1)"; st.pill.style.transform = "translateX(calc(" + i + " * (100% + 4px)))"; } };
+        const pillTo = (i) => { if (st.pill) { st.pill.style.transition = "left .32s cubic-bezier(.2,.8,.2,1), width .32s cubic-bezier(.2,.8,.2,1)"; Object.assign(st.pill.style, this.pillGeo(i)); } };
         if (!ok) { el.style.transition = "transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s"; el.style.transform = "translateX(0)"; el.style.opacity = "1"; pillTo(Math.max(0, k)); return; }
         pillTo(n);
         const w = el.offsetWidth || 360; const dir = dx < 0 ? -1 : 1;
@@ -2873,7 +3115,7 @@ class Component extends DCLogic {
           requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = "transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s ease-out"; el.style.transform = "translateX(0)"; el.style.opacity = "1"; }));
         }, 200);
       },
-      pillX: "translateX(calc(" + Math.max(0, ["cmd", "rec", "dep"].indexOf(fv)) + " * (100% + 4px)))",
+      pillLeft: this.pillGeo(Math.max(0, ["cmd", "rec", "dep"].indexOf(fv))).left, pillW: this.pillGeo(Math.max(0, ["cmd", "rec", "dep"].indexOf(fv))).width,
       orderGroups: orderGroups, segs: segs, noOrders: shown.length === 0,
       countsOn: false,
       countsV2On: false,
@@ -2970,7 +3212,7 @@ class Component extends DCLogic {
       stepLine: !curO ? "0%" : curO.status === "shipped" ? "66.8%" : curO.status === "picked" ? "33.4%" : "0%",
       pickStepOn: !!curO && curO.status === "ordered",
       pickAskOn: s.stepAsk === "pick", pickAskOff: s.stepAsk !== "pick",
-      itemsListOn: !(curO && curO.status === "ordered") || !!s.orderEdit,
+      itemsListOn: !(curO && curO.status === "ordered") || !!s.orderEdit, chkModeOn: !!curO && curO.status === "ordered" && !s.orderEdit,
       chkItems: (() => { if (!curO) return []; const P = this.proofsOf(curO).prod; const setP = (idx, f) => this.setState({ stepAsk: null, orders: this.state.orders.map((o) => (o.id === curO.id ? Object.assign({}, o, { oi: o.oi.map((x, j) => (j === idx ? Object.assign({}, x, { picked: Math.max(0, Math.min(x.qty, f(x.picked || 0, x.qty))) }) : x)) }) : o)) });
         return curO.oi.map((it, idx) => { const p = it.picked || 0, done = p >= it.qty, part = p > 0 && !done; const u = P[idx]; return { name: it.name || "Article", sub: [it.color, it.size ? "Taille " + it.size : "", it.qty > 1 ? "" : "1 pièce", it.price !== null && it.price !== undefined ? this.fmt(it.price) + " ¥ / pièce" : ""].filter((x) => x).join(" · "), imgOn: curO.oi.length > 1, aria: done ? "Décocher " + (it.name || "l'article") : "Valider " + (it.name || "l'article"), img: u ? "#262626 url(" + u + ") center / cover" : "#262626", op: done ? "0.6" : "1", strike: done ? "line-through" : "none", bg: done ? "#0F2417" : part ? "#2A2010" : "#171717", bd: done ? "#1C4A2C" : part ? "#4F3A12" : "#3A3A3A", ring: done ? "#22A04B" : part ? "#F5A524" : "#6B6B6B", dot: done ? "#22A04B" : "transparent", mark: done ? "✓" : part ? String(p) : "", pressed: done ? "true" : "false",
           multi: it.qty > 1, count: p + " / " + it.qty, countColor: done ? "#4ADE80" : part ? "#F5A524" : "#A3A3A3",
@@ -2979,7 +3221,7 @@ class Component extends DCLogic {
       chkLabel: (() => { if (!curO) return ""; const t = curO.oi.reduce((a, x) => a + x.qty, 0); const d = curO.oi.reduce((a, x) => a + Math.min(x.qty, x.picked || 0), 0); return d + " / " + t + " pièces"; })(),
       toastOn: !!s.toast, toastText: s.toast,
       pickAnimOn: !!s.pickAnim, pickAnimMiss: !!(s.pickAnim && s.pickAnim.miss), pickAnimAmount: s.pickAnim ? s.pickAnim.miss : "", pickAnimWhat: s.pickAnim ? s.pickAnim.what : "",
-      pickAnimRing: "#4ADE80", pickAnimBg: "#22A04B", pickAnimFade: s.pickAnim && s.pickAnim.out ? "gcfadeout .3s ease-in forwards" : "gcfade .25s ease-out both",
+      pickAnimTitle: (s.pickAnim && s.pickAnim.title) || "Commande récupérée", pickAnimRing: "#4ADE80", pickAnimBg: "#22A04B", pickAnimFade: s.pickAnim && s.pickAnim.out ? "gcfadeout .3s ease-in forwards" : "gcfade .25s ease-out both",
       closePickAnim: () => { if (this.animT) clearTimeout(this.animT); if (this.animT2) clearTimeout(this.animT2); if (this.state.pickAnim && !this.state.pickAnim.out) { this.setState({ pickAnim: Object.assign({}, this.state.pickAnim, { out: true }) }); this.animT2 = setTimeout(() => this.setState({ pickAnim: null }), 300); } },
       pickAskSub: curO ? names(curO.oi) + " · " + supOf(curO.supKey).name : "",
       chkAllOn: !!curO && curO.oi.some((x) => (x.picked || 0) > 0) && s.stepAsk !== "pick",
