@@ -1,0 +1,20 @@
+{
+  // App « Commandes » : un Worker Cloudflare + la base D1 « commandes ».
+  "name": "commandes",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "commandes",
+      "database_id": "2f8d63d1-6dc2-4aa6-a281-6a2e0e0aceaf"
+    }
+  ],
+  "observability": { "enabled": true }
+}

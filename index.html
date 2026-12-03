@@ -55,6 +55,17 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <template id="dc-template">
 
 <div style="width: 100%; max-width: 600px; margin: 0 auto; height: 100dvh; box-sizing: border-box; position: relative; background: #2E2E2E; font-family: Inter, system-ui, sans-serif; color: #F5F5F5; display: flex; flex-direction: column; overflow: hidden">
+<sc-if value="{{authOn}}" hint-placeholder-val="{{ false }}">
+<form onSubmit="{{authGo}}" style="position: absolute; inset: 0; z-index: 89; background: #2E2E2E; display: flex; flex-direction: column; justify-content: center; padding: 0 28px; gap: 14px; box-sizing: border-box">
+<div style="width: 64px; height: 64px; border-radius: 18px; background: #171717; border: 1px solid #3A3A3A; display: flex; align-items: center; justify-content: center; margin-bottom: 8px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
+<span style="font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: #F5F5F5">{{authTitle}}</span>
+<span class="mut" style="font-size: 15px; line-height: 1.4; margin-bottom: 6px">{{authSub}}</span>
+<input id="gc-auth-pw" type="password" autocomplete="{{authAuto}}" placeholder="Mot de passe" value="{{authPw}}" onChange="{{setAuthPw}}" style="width: 100%; box-sizing: border-box; border: 1px solid #3A3A3A; border-radius: 14px; background: #171717; padding: 14px 16px; font-family: inherit; font-size: 18px; color: #F5F5F5; min-height: 54px">
+<sc-if value="{{authSetup}}" hint-placeholder-val="{{ false }}"><input id="gc-auth-pw2" type="password" autocomplete="new-password" placeholder="Encore une fois" value="{{authPw2}}" onChange="{{setAuthPw2}}" style="width: 100%; box-sizing: border-box; border: 1px solid #3A3A3A; border-radius: 14px; background: #171717; padding: 14px 16px; font-family: inherit; font-size: 18px; color: #F5F5F5; min-height: 54px"></sc-if>
+<sc-if value="{{authHasErr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #F87171">{{authErr}}</span></sc-if>
+<button type="submit" style="margin-top: 6px; border: 0; border-radius: 14px; background: #F5F5F5; color: #0A0A0A; font-family: inherit; font-size: 18px; font-weight: 700; min-height: 54px">{{authBtn}}</button>
+</form>
+</sc-if>
 <sc-if value="{{splashOn}}" hint-placeholder-val="{{ false }}">
 <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 90; background: #2E2E2E; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: gcsplash .5s ease-in 2.2s forwards; pointer-events: none">
 <div style="position: relative; width: 104px; height: 104px">
@@ -167,6 +178,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <span style="color: #F5F5F5; display: flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
 </button>
 </nav>
+<sc-if value="{{syncShown}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{syncColor}}"><span style="width: 8px; height: 8px; border-radius: 999px; background: {{syncColor}}; flex-shrink: 0"></span>{{syncText}}</span><button onClick="{{logout}}" style="border: 0; background: none; padding: 6px 0; font-family: inherit; font-size: 13px; color: #A3A3A3; white-space: nowrap">Se déconnecter</button></div></sc-if>
 <sc-if value="{{storageFull}}" hint-placeholder-val="{{ false }}"><span style="margin-top: 16px; font-size: 12px; color: #F5A524">Mémoire de test pleine : les dernières photos ne seront pas gardées après rechargement.</span></sc-if>
 </div>
 </sc-if>
@@ -1863,6 +1875,7 @@ class Component extends DCLogic {
     this.state = {
       tab: "accueil",
       splash: true,
+      auth: "", authPw: "", authPw2: "", authErr: "", authBusy: false, syncStatus: "",
       prayOpen: false,
       prayTick: 0,
       prayLoc: null,
@@ -2113,6 +2126,7 @@ class Component extends DCLogic {
     return { sups: sups, cargos: cargos, orders: orders, nextOrderId: id, nextItemId: iid };
   }
   componentDidMount() {
+    this.syncInit();
     this.splashT = setTimeout(() => this.setState({ splash: false }), 2750);
     this.prayT = setInterval(() => this.setState({ prayTick: Date.now() }), 30000);
     // Retour en arrière : glisser depuis la tranche gauche de l'écran, comme sur iPhone
@@ -2166,10 +2180,149 @@ class Component extends DCLogic {
     try { window.addEventListener("storage", this.onExtReset); window.addEventListener("gc-reset", this.onExtReset); } catch (e) {}
   }
   componentWillUnmount() {
+    clearInterval(this.syncT); clearTimeout(this.syncPushT);
+    if (this.onVis) document.removeEventListener("visibilitychange", this.onVis);
+    if (this.onOnline) window.removeEventListener("online", this.onOnline);
     try { clearInterval(this.prayT); } catch (e) {}
     try { document.removeEventListener("touchstart", this.edgeStart); document.removeEventListener("touchmove", this.edgeMove); document.removeEventListener("touchend", this.edgeEnd); document.removeEventListener("touchcancel", this.edgeEnd); } catch (e) {}
     this.stopCam();
     try { window.removeEventListener("storage", this.onExtReset); window.removeEventListener("gc-reset", this.onExtReset); } catch (e) {}
+  }
+  // ——— Sauvegarde en ligne (serveur Cloudflare) ———
+  syncInit() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    let was = false; try { was = window.localStorage.getItem("gc_server") === "1"; } catch (e) {}
+    fetch("/api/me", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((me) => {
+        if (!me || !me.server) return;
+        if (me.setup) this.setState({ auth: "setup" });
+        else if (!me.logged) this.setState({ auth: "login" });
+        else this.syncStart();
+      })
+      .catch(() => { if (was) { this.syncOn = true; this.setState({ syncStatus: "offline" }); this.syncListen(); } });
+  }
+  syncListen() {
+    if (this.syncListening) return;
+    this.syncListening = true;
+    this.onVis = () => { if (document.visibilityState === "visible") { if (this.syncDirty()) this.syncPush(); else this.syncPull(); } };
+    this.onOnline = () => { if (this.syncDirty()) this.syncPush(); else this.syncPull(); };
+    document.addEventListener("visibilitychange", this.onVis);
+    window.addEventListener("online", this.onOnline);
+    this.syncT = setInterval(() => { if (document.visibilityState === "visible") { if (this.syncDirty()) this.syncPush(); else this.syncPull(); } }, 30000);
+  }
+  syncDirty() { try { return window.localStorage.getItem("gc_dirty") === "1"; } catch (e) { return false; } }
+  syncMark(v) { try { window.localStorage.setItem("gc_dirty", v ? "1" : "0"); } catch (e) {} }
+  syncVer(v) { try { if (v === undefined) return Number(window.localStorage.getItem("gc_ver") || 0); window.localStorage.setItem("gc_ver", String(v)); } catch (e) { return 0; } }
+  async syncStart() {
+    this.syncOn = true;
+    try { window.localStorage.setItem("gc_server", "1"); } catch (e) {}
+    this.syncListen();
+    try {
+      const r = await fetch("/api/state", { credentials: "same-origin", cache: "no-store" });
+      if (r.status === 401) { this.syncOn = false; this.setState({ auth: "login" }); return; }
+      const j = await r.json();
+      if (!j.data || this.syncDirty()) { await this.syncPush(true); return; }
+      if (j.version !== this.syncVer()) this.syncApply(j.data, j.version);
+      this.setState({ syncStatus: "ok" });
+    } catch (e) { this.setState({ syncStatus: "offline" }); }
+  }
+  syncApply(data, ver) {
+    const patch = {};
+    this.persistKeys().forEach((k) => { if (k in data) patch[k] = data[k]; });
+    this.applying = true;
+    this.syncVer(ver);
+    this.syncMark(false);
+    this.setState(Object.assign(patch, { syncStatus: "ok" }));
+  }
+  syncSoon() {
+    this.syncMark(true);
+    if (this.state.syncStatus !== "pending") this.setState({ syncStatus: "pending" });
+    clearTimeout(this.syncPushT);
+    this.syncPushT = setTimeout(() => this.syncPush(), 1500);
+  }
+  async syncPull() {
+    if (!this.syncOn || this.pushing || this.syncDirty()) return;
+    try {
+      const r = await fetch("/api/state?since=" + this.syncVer(), { credentials: "same-origin", cache: "no-store" });
+      if (r.status === 401) { this.syncOn = false; this.setState({ auth: "login" }); return; }
+      const j = await r.json();
+      if (j.data && !this.syncDirty() && !this.pushing) this.syncApply(j.data, j.version);
+      else if (this.state.syncStatus !== "ok" && !this.syncDirty()) this.setState({ syncStatus: "ok" });
+    } catch (e) { if (this.state.syncStatus !== "offline") this.setState({ syncStatus: "offline" }); }
+  }
+  async syncPhotos() {
+    const found = new Set();
+    const walk = (v) => {
+      if (typeof v === "string") { if (/^data:image\/(jpeg|png|webp);base64,/.test(v)) found.add(v); return; }
+      if (Array.isArray(v)) { v.forEach(walk); return; }
+      if (v && typeof v === "object") Object.keys(v).forEach((k) => walk(v[k]));
+    };
+    this.persistKeys().forEach((k) => walk(this.state[k]));
+    if (!found.size) return;
+    const map = {};
+    for (const d of found) {
+      const type = d.slice(5, d.indexOf(";"));
+      const bin = atob(d.slice(d.indexOf(",") + 1));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const id = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      const r = await fetch("/api/photo/" + id, { method: "PUT", credentials: "same-origin", headers: { "content-type": type }, body: bytes });
+      if (r.status === 401) throw new Error("auth");
+      if (r.ok) map[d] = "/api/photo/" + id;
+    }
+    const swap = (v) => {
+      if (typeof v === "string") return map[v] || v;
+      if (Array.isArray(v)) return v.map(swap);
+      if (v && typeof v === "object") { const o = {}; Object.keys(v).forEach((k) => { o[k] = swap(v[k]); }); return o; }
+      return v;
+    };
+    await new Promise((res) => this.setState((prev) => { const patch = {}; this.persistKeys().forEach((k) => { patch[k] = swap(prev[k]); }); return patch; }, res));
+  }
+  async syncPush(first) {
+    if (!this.syncOn) return;
+    if (this.pushing) { this.pushAgain = true; return; }
+    this.pushing = true;
+    try {
+      await this.syncPhotos();
+      const out = {};
+      this.persistKeys().forEach((k) => { out[k] = this.state[k]; });
+      const r = await fetch("/api/state", { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ data: out }) });
+      if (r.status === 401) { this.syncOn = false; this.setState({ auth: "login" }); return; }
+      if (!r.ok) { this.setState({ syncStatus: "error" }); return; }
+      const j = await r.json();
+      this.syncVer(j.version);
+      if (!this.pushAgain) { this.syncMark(false); this.setState({ syncStatus: "ok" }); }
+    } catch (e) {
+      if (String(e && e.message) === "auth") { this.syncOn = false; this.setState({ auth: "login" }); }
+      else this.setState({ syncStatus: "offline" });
+    } finally {
+      this.pushing = false;
+      if (this.pushAgain) { this.pushAgain = false; setTimeout(() => this.syncPush(), 300); }
+    }
+  }
+  async authSubmit() {
+    const s = this.state;
+    if (s.authBusy) return;
+    const pw = String(s.authPw || "");
+    if (s.auth === "setup") {
+      if (pw.length < 6) { this.setState({ authErr: "Au moins 6 caractères." }); return; }
+      if (pw !== s.authPw2) { this.setState({ authErr: "Les deux mots de passe ne sont pas pareils." }); return; }
+    } else if (!pw) { this.setState({ authErr: "Écris ton mot de passe." }); return; }
+    this.setState({ authBusy: true, authErr: "" });
+    try {
+      const r = await fetch(s.auth === "setup" ? "/api/setup" : "/api/login", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { this.setState({ authBusy: false, authErr: j.error || "Erreur, réessaie." }); return; }
+      this.setState({ auth: "", authPw: "", authPw2: "", authBusy: false, authErr: "" });
+      this.syncStart();
+    } catch (e) { this.setState({ authBusy: false, authErr: "Pas de connexion Internet." }); }
+  }
+  async authLogout() {
+    try { await this.syncPush(); } catch (e) {}
+    try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch (e) {}
+    this.syncOn = false;
+    this.setState({ auth: "login", syncStatus: "" });
   }
   persistKeys() {
     return ["capExtra", "moreSC", "seeded", "notes", "notesSaved", "supGone", "cargoGone", "trashSups", "trashCargos", "orders", "sups", "cargos", "supPhoto", "log", "nextOrderId", "nextItemId", "supForm", "cargoForm", "lines", "newSup", "npMethod", "npAmount", "npExtra", "npProofs", "galPhotos", "trashPhotos", "todos", "noteTitle", "prayLoc"];
@@ -2185,7 +2338,13 @@ class Component extends DCLogic {
     try {
       const out = {};
       this.persistKeys().forEach((k) => { out[k] = this.state[k]; });
-      window.localStorage.setItem("gc_maquette_v1", JSON.stringify(out));
+      const str = JSON.stringify(out);
+      if (str !== this.lastSaved) {
+        this.lastSaved = str;
+        window.localStorage.setItem("gc_maquette_v1", str);
+        if (this.syncOn && !this.applying) this.syncSoon();
+      }
+      this.applying = false;
       if (this.state.storageFull) this.setState({ storageFull: false });
     } catch (e) {
       if (!this.state.storageFull) this.setState({ storageFull: true });
@@ -3555,6 +3714,19 @@ class Component extends DCLogic {
       finRest: this.fmt(finRestN), finRestEur: eur(finRestN),
       payments: payments, noPayments: payments.length === 0,
       storageFull: !!s.storageFull,
+      authAuto: s.auth === "setup" ? "new-password" : "current-password",
+      authOn: !!s.auth, authSetup: s.auth === "setup", authLogin: s.auth === "login",
+      authTitle: s.auth === "setup" ? "Choisis ton mot de passe" : "Mot de passe",
+      authSub: s.auth === "setup" ? "Il protège tes commandes. Garde-le bien : il te sera demandé sur chaque appareil." : "Entre ton mot de passe pour retrouver tes commandes.",
+      authBtn: s.authBusy ? "Un instant…" : (s.auth === "setup" ? "Valider" : "Entrer"),
+      authPw: s.authPw, authPw2: s.authPw2, authErr: s.authErr, authHasErr: !!s.authErr,
+      setAuthPw: (e) => this.setState({ authPw: e.target.value, authErr: "" }),
+      setAuthPw2: (e) => this.setState({ authPw2: e.target.value, authErr: "" }),
+      authGo: (e) => { if (e && e.preventDefault) e.preventDefault(); this.authSubmit(); },
+      syncShown: !!s.syncStatus,
+      syncText: ({ ok: "Sauvegardé en ligne", pending: "Sauvegarde en cours…", offline: "Hors connexion : sera sauvegardé au retour du réseau", error: "Sauvegarde en échec : nouvel essai bientôt" })[s.syncStatus] || "",
+      syncColor: s.syncStatus === "ok" ? "#22C55E" : (s.syncStatus === "pending" ? "#A3A3A3" : "#F5A524"),
+      logout: () => this.authLogout(),
       askReset: () => this.setState({ resetAsk: true }),
       addTestOrders: () => { const sp = this.seedPatch(this.state); this.setState(Object.assign(sp, { supPhoto: this.testShopPhotos(Object.assign({}, this.state, sp)), seeded: "lux", tab: "commandes", filter: "rec" })); },
       resetOpen: !!s.resetAsk,
