@@ -14,7 +14,10 @@ async function setup(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, type TEXT NOT NULL, bytes INTEGER NOT NULL, data BLOB NOT NULL, created_at INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS login_fails (id INTEGER PRIMARY KEY, count INTEGER NOT NULL, last_at INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS state_backups (day TEXT PRIMARY KEY, data TEXT NOT NULL, saved_at INTEGER NOT NULL)"),
-    db.prepare("CREATE TABLE IF NOT EXISTS recovery_codes (code_hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL)")
+    db.prepare("CREATE TABLE IF NOT EXISTS recovery_codes (code_hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS push_subs (ep_hash TEXT PRIMARY KEY, endpoint TEXT NOT NULL, created_at INTEGER NOT NULL, last_ok INTEGER, device TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS push_log (k TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, at INTEGER NOT NULL)")
   ]);
   ready = true;
 }
@@ -72,6 +75,92 @@ async function tooManyFails(db) {
 async function addFail(db, f) {
   const c = f && Date.now() - f.last_at < 5 * 60e3 ? f.count + 1 : 1;
   await db.prepare("INSERT INTO login_fails (id, count, last_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET count = excluded.count, last_at = excluded.last_at").bind(c, Date.now()).run();
+}
+
+
+// ——— Rappels sur iPhone (Web Push, sans contenu chiffré : l'app va chercher le texte elle-même) ———
+const b64u = (buf) => { let b = ""; new Uint8Array(buf).forEach((x) => { b += String.fromCharCode(x); }); return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const b64uStr = (str) => b64u(enc.encode(str));
+async function kvGet(db, k) { const r = await db.prepare("SELECT v FROM kv WHERE k = ?").bind(k).first(); return r ? r.v : null; }
+async function kvSet(db, k, v) { await db.prepare("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k, v).run(); }
+async function vapid(db) {
+  let raw = await kvGet(db, "vapid");
+  if (!raw) {
+    const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const pub = b64u(await crypto.subtle.exportKey("raw", kp.publicKey));
+    const priv = await crypto.subtle.exportKey("jwk", kp.privateKey);
+    raw = JSON.stringify({ pub, priv });
+    await kvSet(db, "vapid", raw);
+  }
+  return JSON.parse(raw);
+}
+async function pushSettings(db) {
+  const r = await kvGet(db, "push_settings");
+  return Object.assign({ morning: 9, evening: 20, on: true }, r ? JSON.parse(r) : {});
+}
+async function sendPush(db, endpoint) {
+  const V = await vapid(db);
+  const key = await crypto.subtle.importKey("jwk", V.priv, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const aud = new URL(endpoint).origin;
+  const head = b64uStr(JSON.stringify({ typ: "JWT", alg: "ES256" }));
+  const claims = b64uStr(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: "mailto:rappels@blvcksanapp.dpdns.org" }));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(head + "." + claims));
+  const jwt = head + "." + claims + "." + b64u(sig);
+  return fetch(endpoint, { method: "POST", headers: { Authorization: "vapid t=" + jwt + ", k=" + V.pub, TTL: "86400", Urgency: "high", "Content-Length": "0" } });
+}
+async function notifyAll(db, title, body, logKey) {
+  if (logKey) {
+    const done = await db.prepare("SELECT k FROM push_log WHERE k = ?").bind(logKey).first();
+    if (done) return { skipped: true };
+  }
+  await db.prepare("INSERT INTO push_log (k, title, body, at) VALUES (?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET title = excluded.title, body = excluded.body, at = excluded.at").bind(logKey || "manual:" + Date.now(), title, body, Date.now()).run();
+  const subs = (await db.prepare("SELECT ep_hash, endpoint FROM push_subs").all()).results || [];
+  let sent = 0;
+  for (const s of subs) {
+    try {
+      const r = await sendPush(db, s.endpoint);
+      if (r.status === 404 || r.status === 410) await db.prepare("DELETE FROM push_subs WHERE ep_hash = ?").bind(s.ep_hash).run();
+      else if (r.ok) { sent++; await db.prepare("UPDATE push_subs SET last_ok = ? WHERE ep_hash = ?").bind(Date.now(), s.ep_hash).run(); }
+    } catch (e) {}
+  }
+  await db.prepare("DELETE FROM push_log WHERE at < ?").bind(Date.now() - 40 * 864e5).run();
+  return { sent, subs: subs.length };
+}
+function cnDate(offsetDays) { return new Date(Date.now() + 8 * 3600e3 + (offsetDays || 0) * 864e5).toISOString().slice(0, 10); }
+function summary(data, kind) {
+  const orders = ((data && data.orders) || []).filter((o) => !o.deleted);
+  const sups = {}; ((data && data.sups) || []).forEach((x) => { sups[x.key] = x.name; });
+  const who = (list) => { const n = [...new Set(list.map((o) => sups[o.supKey] || "fournisseur"))]; return n.slice(0, 3).join(", ") + (n.length > 3 ? "…" : ""); };
+  const today = cnDate(0), tomorrow = cnDate(1);
+  const p = (n, one, many) => n + " " + (n > 1 ? many : one);
+  if (kind === "evening") {
+    const t = orders.filter((o) => o.status === "ordered" && o.pickup === tomorrow);
+    if (!t.length) return null;
+    return { title: "Demain : " + p(t.length, "récupération", "récupérations"), body: "Chez " + who(t) + "." };
+  }
+  const late = orders.filter((o) => o.status === "ordered" && o.pickup && o.pickup < today);
+  const tod = orders.filter((o) => o.status === "ordered" && o.pickup === today);
+  const dep = orders.filter((o) => o.status === "picked");
+  const later = orders.filter((o) => o.missLater && (o.missing || []).length && !o.missRefunded && o.status !== "ordered");
+  const parts = [];
+  if (tod.length) parts.push(p(tod.length, "à récupérer aujourd'hui", "à récupérer aujourd'hui") + " (" + who(tod) + ")");
+  if (late.length) parts.push(p(late.length, "en retard", "en retard") + " (" + who(late) + ")");
+  if (dep.length) parts.push(p(dep.length, "commande à déposer au cargo", "commandes à déposer au cargo"));
+  if (later.length) parts.push(p(later.length, "commande avec des pièces à récupérer", "commandes avec des pièces à récupérer"));
+  if (!parts.length) return null;
+  return { title: late.length ? "⚠️ Commandes en retard" : "Tes commandes du jour", body: parts.join(" · ") + "." };
+}
+async function hourly(env) {
+  const db = env.DB;
+  await setup(db);
+  const S = await pushSettings(db);
+  if (!S.on) return;
+  const hour = new Date(Date.now() + 8 * 3600e3).getUTCHours();
+  const row = await db.prepare("SELECT data FROM app_state WHERE id = 1").first();
+  if (!row) return;
+  const data = JSON.parse(row.data);
+  if (hour === Number(S.morning)) { const m = summary(data, "morning"); if (m) await notifyAll(db, m.title, m.body, cnDate(0) + "|morning"); }
+  if (hour === Number(S.evening)) { const m = summary(data, "evening"); if (m) await notifyAll(db, m.title, m.body, cnDate(0) + "|evening"); }
 }
 
 async function readJson(req) { try { return await req.json(); } catch (e) { return {}; } }
@@ -135,9 +224,50 @@ async function api(req, env, url) {
     return json({ ok: true, left: left ? left.n : 0 }, 200, { "set-cookie": await newSession(req, db) });
   }
 
+  if (path === "/api/push/last" && method === "GET") {
+    const ep = url.searchParams.get("ep") || "";
+    const ok = ep && (await db.prepare("SELECT ep_hash FROM push_subs WHERE ep_hash = ?").bind(await sha256(ep)).first());
+    if (!ok) return json({ title: "Commandes", body: "Ouvre l'app pour voir ton rappel." });
+    const m = await db.prepare("SELECT title, body FROM push_log ORDER BY at DESC LIMIT 1").first();
+    return json(m || { title: "Commandes", body: "" });
+  }
+
   // Tout le reste demande d'être connecté.
   const sess = await currentSession(req, db);
   if (!sess) return json({ error: "Non connecté." }, 401);
+
+  if (path === "/api/push/key" && method === "GET") {
+    const V = await vapid(db);
+    const S = await pushSettings(db);
+    const n = await db.prepare("SELECT COUNT(*) AS n FROM push_subs").first();
+    return json({ key: V.pub, settings: S, devices: n ? n.n : 0 });
+  }
+  if (path === "/api/push/subscribe" && method === "POST") {
+    const body = await readJson(req);
+    const ep = String(body.endpoint || "");
+    if (!/^https:\/\//.test(ep)) return json({ error: "Abonnement invalide." }, 400);
+    await db.prepare("INSERT INTO push_subs (ep_hash, endpoint, created_at, device) VALUES (?, ?, ?, ?) ON CONFLICT(ep_hash) DO UPDATE SET endpoint = excluded.endpoint").bind(await sha256(ep), ep, Date.now(), (req.headers.get("user-agent") || "").slice(0, 200)).run();
+    return json({ ok: true });
+  }
+  if (path === "/api/push/unsubscribe" && method === "POST") {
+    const body = await readJson(req);
+    await db.prepare("DELETE FROM push_subs WHERE ep_hash = ?").bind(await sha256(String(body.endpoint || ""))).run();
+    return json({ ok: true });
+  }
+  if (path === "/api/push/settings" && method === "POST") {
+    const body = await readJson(req);
+    const S = await pushSettings(db);
+    const h = (v, d) => { const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= 23 ? n : d; };
+    const next = { morning: h(body.morning, S.morning), evening: h(body.evening, S.evening), on: body.on === undefined ? S.on : !!body.on };
+    await kvSet(db, "push_settings", JSON.stringify(next));
+    return json({ ok: true, settings: next });
+  }
+  if (path === "/api/push/test" && method === "POST") {
+    const row = await db.prepare("SELECT data FROM app_state WHERE id = 1").first();
+    const m = (row && summary(JSON.parse(row.data), "morning")) || { title: "Rappels activés ✓", body: "Tu recevras ici tes récupérations du jour, les retards et les dépôts au cargo." };
+    const r = await notifyAll(db, m.title, m.body, null);
+    return json(r);
+  }
 
   if (path === "/api/recovery" && method === "GET") {
     const r = await db.prepare("SELECT COUNT(*) AS n FROM recovery_codes").first();
@@ -208,6 +338,9 @@ async function api(req, env, url) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(hourly(env));
+  },
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/api/")) {

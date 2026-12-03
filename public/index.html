@@ -226,6 +226,19 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <sc-if value="{{syncShown}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{syncColor}}"><span style="width: 8px; height: 8px; border-radius: 999px; background: {{syncColor}}; flex-shrink: 0"></span>{{syncText}}</span><button onClick="{{logout}}" style="border: 0; background: none; padding: 6px 0; font-family: inherit; font-size: 13px; color: #A3A3A3; white-space: nowrap">Se déconnecter</button></div></sc-if>
 <sc-if value="{{fidRow}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span class="mut" style="font-size: 13px">{{fidLabel}}</span><button onClick="{{fidToggle}}" style="border: 0; background: none; padding: 6px 0; font-family: inherit; font-size: 13px; color: #F5F5F5; font-weight: 600; white-space: nowrap">{{fidBtn}}</button></div></sc-if>
 <sc-if value="{{recRow}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-size: 13px; color: {{recLabelColor}}">{{recLabel}}</span><button onClick="{{recNewGo}}" style="border: 0; background: none; padding: 6px 0; font-family: inherit; font-size: 13px; color: #F5F5F5; font-weight: 600; white-space: nowrap">{{recBtn}}</button></div></sc-if>
+<sc-if value="{{pushRow}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px; background: #171717; border: 1px solid #3A3A3A; border-radius: 14px; padding: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><span style="font-size: 14px; font-weight: 700">{{pushLabel}}</span>
+<sc-if value="{{pushIsOff}}" hint-placeholder-val="{{ false }}"><button onClick="{{pushGo}}" style="border: 0; border-radius: 999px; background: #F5F5F5; color: #111111; padding: 7px 14px; font-size: 13px; font-weight: 700">Activer</button></sc-if>
+<sc-if value="{{pushIsOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{pushTry}}" style="border: 1px solid #3A3A3A; border-radius: 999px; background: #262626; color: #F5F5F5; padding: 7px 14px; font-size: 13px; font-weight: 700">Essai</button></sc-if>
+</div>
+<sc-if value="{{pushIsOn}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #A3A3A3">Le matin</span><div style="display: flex; align-items: center; justify-content: space-between; border: 1px solid #3A3A3A; border-radius: 10px; background: #111111; padding: 4px"><button aria-label="Plus tôt" onClick="{{pushMDec}}" style="width: 34px; height: 34px; border: 0; border-radius: 8px; background: #262626; color: #F5F5F5; font-size: 18px">−</button><span style="font-size: 16px; font-weight: 700">{{pushMorningT}}</span><button aria-label="Plus tard" onClick="{{pushMInc}}" style="width: 34px; height: 34px; border: 0; border-radius: 8px; background: #262626; color: #F5F5F5; font-size: 18px">+</button></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #A3A3A3">Le soir</span><div style="display: flex; align-items: center; justify-content: space-between; border: 1px solid #3A3A3A; border-radius: 10px; background: #111111; padding: 4px"><button aria-label="Plus tôt" onClick="{{pushEDec}}" style="width: 34px; height: 34px; border: 0; border-radius: 8px; background: #262626; color: #F5F5F5; font-size: 18px">−</button><span style="font-size: 16px; font-weight: 700">{{pushEveningT}}</span><button aria-label="Plus tard" onClick="{{pushEInc}}" style="width: 34px; height: 34px; border: 0; border-radius: 8px; background: #262626; color: #F5F5F5; font-size: 18px">+</button></div></div>
+</div>
+<span class="mut" style="font-size: 12px; line-height: 1.4">Matin : récupérations du jour, retards, dépôts au cargo, pièces à récupérer. Soir : récupérations du lendemain. Heure de Chine.</span>
+<button onClick="{{pushStop}}" style="align-self: flex-start; border: 0; background: none; padding: 2px 0; font-size: 13px; color: #A3A3A3">Désactiver sur cet appareil</button></sc-if>
+<sc-if value="{{pushMsgOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #F5D08A; line-height: 1.4">{{pushMsg}}</span></sc-if>
+</div></sc-if>
 <div style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px"><span class="mut" style="font-size: 13px">Apparence</span><div style="display: flex; gap: 6px"><sc-for list="{{themeOpts}}" as="th" hint-placeholder-count="3"><button onClick="{{th.pick}}" style="border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; background: {{th.bg}}; color: {{th.fg}}; border: 1px solid {{th.bd}}">{{th.label}}</button></sc-for></div></div>
 <sc-if value="{{storageFull}}" hint-placeholder-val="{{ false }}"><span style="margin-top: 16px; font-size: 12px; color: #F5A524">Mémoire de test pleine : les dernières photos ne seront pas gardées après rechargement.</span></sc-if>
 </div>
@@ -2370,7 +2383,7 @@ class Component extends DCLogic {
         else if (!me.logged) this.setState({ auth: "login" });
         else this.syncStart();
       })
-      .catch(() => { if (was) { this.syncOn = true; this.setState({ syncStatus: "offline" }); this.syncListen(); } });
+      .catch(() => { if (was) { this.syncOn = true; this.setState({ syncStatus: "offline" }); this.syncListen(); this.swInit(); } });
   }
   syncListen() {
     if (this.syncListening) return;
@@ -2384,8 +2397,52 @@ class Component extends DCLogic {
   syncDirty() { try { return window.localStorage.getItem("gc_dirty") === "1"; } catch (e) { return false; } }
   syncMark(v) { try { window.localStorage.setItem("gc_dirty", v ? "1" : "0"); } catch (e) {} }
   syncVer(v) { try { if (v === undefined) return Number(window.localStorage.getItem("gc_ver") || 0); window.localStorage.setItem("gc_ver", String(v)); } catch (e) { return 0; } }
+  swInit() {
+    if (this.swDone || !("serviceWorker" in navigator)) return;
+    this.swDone = true;
+    navigator.serviceWorker.register("/sw.js").then(() => this.pushCheck()).catch(() => {});
+  }
+  async pushCheck() {
+    const standalone = (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    const can = "PushManager" in window && "Notification" in window && "serviceWorker" in navigator;
+    if (!can) { this.setState({ pushState: /iPhone|iPad/.test(navigator.userAgent) && !standalone ? "install" : "unsupported" }); return; }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      const k = await (await fetch("/api/push/key", { credentials: "same-origin", cache: "no-store" })).json();
+      this.pushKey = k.key;
+      this.setState({ pushState: sub ? "on" : "off", pushSet: k.settings });
+    } catch (e) { this.setState({ pushState: "off" }); }
+  }
+  async pushEnable() {
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { this.setState({ pushMsg: "Notifications refusées. Pour les autoriser : Réglages de l'iPhone › Notifications › Commandes." }); return; }
+      const reg = await navigator.serviceWorker.ready;
+      if (!this.pushKey) { const k = await (await fetch("/api/push/key", { credentials: "same-origin" })).json(); this.pushKey = k.key; this.setState({ pushSet: k.settings }); }
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.unb64u(this.pushKey) });
+      const r = await fetch("/api/push/subscribe", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+      if (!r.ok) throw new Error("serveur");
+      this.setState({ pushState: "on", pushMsg: "Rappels activés ✓ Touche « Essai » pour vérifier." });
+    } catch (e) { this.setState({ pushMsg: "Impossible d'activer les rappels (" + String((e && e.message) || e) + ")." }); }
+  }
+  async pushDisable() {
+    try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { await fetch("/api/push/unsubscribe", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); } } catch (e) {}
+    this.setState({ pushState: "off", pushMsg: "Rappels désactivés sur cet appareil." });
+  }
+  async pushTest() {
+    this.setState({ pushMsg: "Envoi de l'essai…" });
+    try { const r = await fetch("/api/push/test", { method: "POST", credentials: "same-origin" }); const j = await r.json(); this.setState({ pushMsg: j.sent ? "Essai envoyé : la notification arrive dans quelques secondes." : "Aucun appareil n'a reçu l'essai. Désactive puis réactive les rappels." }); }
+    catch (e) { this.setState({ pushMsg: "Pas de connexion Internet." }); }
+  }
+  async pushHours(patch) {
+    const next = Object.assign({}, this.state.pushSet || { morning: 9, evening: 20, on: true }, patch);
+    this.setState({ pushSet: next });
+    try { await fetch("/api/push/settings", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(next) }); } catch (e) {}
+  }
   async syncStart() {
     this.syncOn = true;
+    this.swInit();
     try { window.localStorage.setItem("gc_server", "1"); } catch (e) {}
     this.syncListen();
     try {
@@ -3986,6 +4043,15 @@ class Component extends DCLogic {
       setAuthPw2: (e) => this.setState({ authPw2: e.target.value, authErr: "" }),
       authGo: (e) => { if (e && e.preventDefault) e.preventDefault(); this.authSubmit(); },
       syncShown: !!s.syncStatus,
+      pushRow: !!s.syncStatus && !!s.pushState && s.pushState !== "unsupported",
+      pushLabel: s.pushState === "on" ? "Rappels sur l'iPhone : activés" : s.pushState === "install" ? "Rappels : installe l'app sur l'écran d'accueil d'abord" : "Rappels sur l'iPhone : désactivés",
+      pushIsOn: s.pushState === "on", pushIsOff: s.pushState === "off",
+      pushGo: () => this.pushEnable(), pushStop: () => this.pushDisable(), pushTry: () => this.pushTest(),
+      pushMsgOn: !!s.pushMsg, pushMsg: s.pushMsg || "",
+      ...(() => { const m = s.pushSet ? Number(s.pushSet.morning) : 9, ev = s.pushSet ? Number(s.pushSet.evening) : 20; return {
+        pushMorningT: m + " h", pushEveningT: ev + " h",
+        pushMDec: () => this.pushHours({ morning: Math.max(5, m - 1) }), pushMInc: () => this.pushHours({ morning: Math.min(14, m + 1) }),
+        pushEDec: () => this.pushHours({ evening: Math.max(15, ev - 1) }), pushEInc: () => this.pushHours({ evening: Math.min(23, ev + 1) }) }; })(),
       ...(() => { const light = s.theme === "light" || (s.theme === "auto" && s.sysLight); return { themeName: light ? "light" : "dark", themeFilter: light ? "invert(1) hue-rotate(180deg)" : "none" }; })(),
       themeOpts: [["dark", "Sombre"], ["light", "Clair"], ["auto", "Auto"]].map((x) => { const a = (s.theme || "dark") === x[0]; return { label: x[1], bg: a ? "#F5F5F5" : "#171717", fg: a ? "#111111" : "#D4D4D4", bd: a ? "#F5F5F5" : "#3A3A3A", pick: () => { try { window.localStorage.setItem("gc_theme", x[0]); } catch (e) {} this.setState({ theme: x[0] }); } }; }),
       badgeSync: ({ ok: "Sauvegardé", pending: "Envoi…", offline: "Hors ligne", error: "À réessayer" })[s.syncStatus] || "Sur ce téléphone",
