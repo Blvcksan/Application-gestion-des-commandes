@@ -6,15 +6,14 @@
 <title>Commandes</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Commandes">
-<meta name="theme-color" content="#2E2E2E">
+<meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-512.png">
-<style>html,body{background:#2E2E2E}#root{min-height:100%}#root>div:first-child{height:var(--app-h,100dvh)!important}</style>
-<script>(function(){function fit(){var h=window.innerHeight;try{var sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;if(sa){var land=window.innerWidth>window.innerHeight;var sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);if(sh>h&&sh-h<120)h=sh;}}catch(e){}document.documentElement.style.setProperty("--app-h",h+"px");}fit();window.addEventListener("resize",fit);window.addEventListener("orientationchange",function(){setTimeout(fit,300)});})();</script>
+<style>html,body{background:#2E2E2E}#root{min-height:100%}</style>
 <style>
 html{background:#2E2E2E;height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:#2E2E2E;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -60,7 +59,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <div class="scrl" data-gc-screen="1" style="flex-grow: 1; overflow-y: auto; padding: max(52px, calc(env(safe-area-inset-top) + 10px)) 16px 20px; display: flex; flex-direction: column; gap: 12px">
 
 <sc-if value="{{isAccueil}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; margin-top: calc(-30px + env(safe-area-inset-top, 0px) * 0.6)">
+<div style="display: flex; flex-direction: column; margin-top: calc(-14px + env(safe-area-inset-top, 0px) * 0.3)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span class="mut" style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase">{{homeWeekday}}</span>
