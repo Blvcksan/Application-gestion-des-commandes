@@ -563,6 +563,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <span style="font-size: 22px; font-weight: 800; color: {{bilNetColor}}; white-space: nowrap">{{bilNetVal}}</span>
 </div>
 </div>
+<sc-if value="{{settleOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleSettle}}" style="margin-top: 8px; width: 100%; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 700; border: 1px solid {{settleBd}}; background: {{settleBg}}; color: {{settleFg}}">{{settleLabel}}</button></sc-if>
 </sc-if>
 
 
@@ -570,7 +571,12 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <sc-if value="{{dMissingOn}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: flex-start; gap: 10px; border: 1.5px solid #4F3A12; background: #2A2010; border-radius: 16px; padding: 12px 14px; color: #F5A524">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
-<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 800">{{dMissingTitle}}</span><span style="font-size: 13px; line-height: 1.4; color: #F5D08A">{{dMissingDetail}}</span><sc-if value="{{owedOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 18px; font-weight: 800; color: #FF453A; margin-top: 2px">{{owedShort}}</span></sc-if></span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 800">{{dMissingTitle}}</span><span style="font-size: 13px; line-height: 1.4; color: #F5D08A">{{dMissingDetail}}</span><sc-if value="{{owedOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 18px; font-weight: 800; color: #FF453A; margin-top: 2px">{{owedShort}}</span></sc-if><sc-if value="{{missActsOn}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px">
+<sc-if value="{{missLaterOff}}" hint-placeholder-val="{{ true }}"><button onClick="{{missLater}}" style="border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 700; border: 1px solid #4F3A12; background: #171717; color: #F5A524">Je les récupère plus tard</button></sc-if>
+<sc-if value="{{missLaterOnF}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: #F5D08A">À récupérer plus tard : la commande apparaît aussi dans « À récupérer ».</span><button onClick="{{missGot}}" style="border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 800; border: 0; background: #22A04B; color: #FFFFFF">Pièces récupérées</button></sc-if>
+<button onClick="{{missRefund}}" style="border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 700; border: 1px solid #3A3A3A; background: #171717; color: #F5F5F5">Le fournisseur me les a remboursées</button>
+</span></sc-if>
+<sc-if value="{{missRefundedOn}}" hint-placeholder-val="{{ false }}"><span style="margin-top: 6px; font-size: 13px; font-weight: 700; color: #4ADE80">Remboursées par le fournisseur ✓ <button onClick="{{missUnrefund}}" style="border: 0; background: none; padding: 0 0 0 6px; font-size: 12px; color: #A3A3A3; text-decoration: underline">annuler</button></span></sc-if></span>
 </div>
 </sc-if>
 <div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
@@ -723,6 +729,13 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <sc-if value="{{shipErr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #F5A524">Choisis d'abord le cargo ci-dessus.</span></sc-if>
 <button class="btn" onClick="{{askShip}}" style="background: #22A04B; color: #FFFFFF; border-color: #22A04B">🚚 Déposer au cargo</button>
 </sc-if>
+</div>
+</sc-if>
+<sc-if value="{{trackOn}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<label for="gc-track" class="h2">Numéro de suivi</label>
+<input id="gc-track" type="text" placeholder="Colle ou écris le numéro" defaultValue="{{trackVal}}" onBlur="{{saveTrack}}" style="width: 100%; box-sizing: border-box; border: 1px solid #3A3A3A; border-radius: 12px; background: #171717; padding: 12px 14px; font-family: inherit; font-size: 16px; color: #F5F5F5">
+<sc-if value="{{shipInfoOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 700; color: #F5A524">{{shipInfo}}</span></sc-if>
 </div>
 </sc-if>
 <sc-if value="{{cargoDoneOn}}" hint-placeholder-val="{{ false }}">
@@ -988,7 +1001,29 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </section>
 
 <section style="background: #171717; border: 1px solid #4A4A4A; border-radius: 8px; overflow: hidden">
-<div style="background: #2E2E2E; border-bottom: 1px solid #4A4A4A; padding: 10px 14px; display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 4px; background: #F5F5F5; color: #111111; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase">Paiement</span></div>
+<div style="background: #2E2E2E; border-bottom: 1px solid #4A4A4A; padding: 10px 14px; display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 4px; background: #F5F5F5; color: #111111; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase">À récupérer</span></div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{quickDays}}" as="q" hint-placeholder-count="2">
+<button onClick="{{q.pick}}" style="min-height: 48px; border-radius: 8px; border: 1px solid {{q.bd}}; background: {{q.bg}}; color: {{q.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px">
+<span style="font-size: 14px; font-weight: 700">{{q.label}}</span>
+<span style="font-size: 11px; opacity: 0.75">{{q.sub}}</span>
+</button>
+</sc-for>
+</div>
+<label style="position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; border-radius: 8px; border: 1px solid {{pickupBorder}}; background: {{otherDayBg}}; color: {{otherDayFg}}; font-size: 14px; font-weight: 600; overflow: hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg><span>{{otherDayLabel}}</span>
+<input id="nc-pickup" type="date" aria-label="Choisir un autre jour de récupération" value="{{newPickup}}" onChange="{{setNewPickup}}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer">
+</label>
+</div>
+<sc-if value="{{dateError}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 12px; color: #FF453A">La date de récupération ne peut pas être avant aujourd'hui.</span>
+</sc-if>
+</div>
+</section>
+
+<section style="background: #171717; border: 1px solid #4A4A4A; border-radius: 8px; overflow: hidden">
+<div style="background: #2E2E2E; border-bottom: 1px solid #4A4A4A; padding: 10px 14px; display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 4px; background: #F5F5F5; color: #111111; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">4</span><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase">Paiement</span></div>
 <div style="padding: 14px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; justify-content: space-between; align-items: baseline">
 <div style="display: flex; flex-direction: column; gap: 2px"><span class="mut" style="font-size: 12px">Total de la commande</span><span class="mut" style="font-size: 12px">{{newCount}}</span></div>
@@ -1048,32 +1083,12 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </sc-for>
 </div>
 </div>
-</section>
-
-<section style="background: #171717; border: 1px solid #4A4A4A; border-radius: 8px; overflow: hidden">
-<div style="background: #2E2E2E; border-bottom: 1px solid #4A4A4A; padding: 10px 14px; display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 4px; background: #F5F5F5; color: #111111; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">4</span><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase">À récupérer</span></div>
-<div style="padding: 14px; display: flex; flex-direction: column; gap: 16px">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-<sc-for list="{{quickDays}}" as="q" hint-placeholder-count="2">
-<button onClick="{{q.pick}}" style="min-height: 48px; border-radius: 8px; border: 1px solid {{q.bd}}; background: {{q.bg}}; color: {{q.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px">
-<span style="font-size: 14px; font-weight: 700">{{q.label}}</span>
-<span style="font-size: 11px; opacity: 0.75">{{q.sub}}</span>
-</button>
-</sc-for>
-</div>
-<label style="position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; border-radius: 8px; border: 1px solid {{pickupBorder}}; background: {{otherDayBg}}; color: {{otherDayFg}}; font-size: 14px; font-weight: 600; overflow: hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg><span>{{otherDayLabel}}</span>
-<input id="nc-pickup" type="date" aria-label="Choisir un autre jour de récupération" value="{{newPickup}}" onChange="{{setNewPickup}}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer">
-</label>
-</div>
-<sc-if value="{{dateError}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 12px; color: #FF453A">La date de récupération ne peut pas être avant aujourd'hui.</span>
-</sc-if>
-</div>
-</section>
-
+<div style="padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{newErrorOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #FF453A">{{newError}}</span></sc-if>
-<button class="btn" onClick="{{save}}" style="background: #F5F5F5; color: #111111; border-color: #F5F5F5; border-radius: 8px">Passer commande</button>
+<button class="btn" onClick="{{save}}" style="background: #F5F5F5; color: #111111; border-color: #F5F5F5; border-radius: 12px; min-height: 54px; font-size: 17px; font-weight: 800">Passer commande</button>
+</div>
+</section>
+
 </div>
 </sc-if>
 
@@ -1487,8 +1502,22 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </div>
 <div style="display: flex; gap: 10px">
 <sc-if value="{{galHasOrder}}" hint-placeholder-val="{{ true }}"><button onClick="{{galGoOrder}}" style="flex-grow: 1; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 600; border: 0; background: #262626; color: #F5F5F5">Voir la commande</button></sc-if>
+<sc-if value="{{galCanAttach}}" hint-placeholder-val="{{ false }}"><button onClick="{{galAttachOpen}}" style="flex-grow: 1; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 600; border: 0; background: #F5F5F5; color: #111111">Ajouter à une commande</button></sc-if>
 <button onClick="{{galAskDel}}" aria-label="Supprimer cette photo" style="flex-grow: 1; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 600; border: 1px solid #7A1A16; background: #1F1212; color: #FF453A; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Supprimer</button>
 </div>
+<sc-if value="{{galAttachOn}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); display: flex; align-items: flex-end; z-index: 12">
+<div role="dialog" aria-label="Ajouter à une commande" style="width: 100%; max-height: 80%; box-sizing: border-box; background: #171717; border-top: 1px solid #3A3A3A; border-radius: 20px 20px 0 0; padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 18px; font-weight: 800">Ajouter à une commande</span><button onClick="{{galAttachClose}}" style="border: 0; background: none; color: #A3A3A3; font-size: 15px; padding: 6px">Annuler</button></div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{galAttachCats}}" as="gc" hint-placeholder-count="4"><button onClick="{{gc.pick}}" style="border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; background: {{gc.bg}}; color: {{gc.fg}}; border: 1px solid {{gc.bd}}">{{gc.label}}</button></sc-for>
+</div>
+<div class="scrl" style="overflow-y: auto; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{galAttachOrders}}" as="ga" hint-placeholder-count="3"><button onClick="{{ga.pick}}" style="text-align: left; border: 1px solid #3A3A3A; border-radius: 12px; background: #111111; color: #F5F5F5; padding: 11px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">{{ga.name}}</span><span class="mut" style="font-size: 12px">{{ga.sub}}</span></button></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{galAsk}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 12">
 <div role="dialog" aria-label="Supprimer la photo" style="width: 100%; max-width: 340px; background: #171717; border: 1px solid #3A3A3A; border-radius: 22px; padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 12px; text-align: center; color: #F5F5F5">
@@ -1647,6 +1676,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </div>
 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 0 30px; animation: gcup .35s ease-out .4s both">
 <span style="font-size: 22px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.01em">{{pickAnimTitle}}</span>
+<sc-if value="{{pickAnimSub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 16px; font-weight: 600; color: #E5E5E5">{{pickAnimWhat}}</span></sc-if>
 <sc-if value="{{pickAnimMiss}}" hint-placeholder-val="{{ false }}"><span style="font-size: 20px; font-weight: 800; color: #FF453A">{{pickAnimAmount}}</span><span style="font-size: 14px; font-weight: 600; color: #F5D08A">{{pickAnimWhat}}</span></sc-if>
 </div>
 </div>
@@ -1809,6 +1839,13 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <sc-if value="{{quickErr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #F5A524">Choisis d'abord le cargo.</span></sc-if>
 </div>
 </sc-if>
+<sc-if value="{{quickIsShip}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px; text-align: left; background: #111111; border: 1px solid #3A3A3A; border-radius: 14px; padding: 10px 12px">
+<label for="gc-quick-kg" style="font-size: 13px; font-weight: 600">Poids déposé <span class="mut" style="font-weight: 400">(facultatif)</span></label>
+<div style="display: flex; align-items: center; gap: 8px"><input id="gc-quick-kg" type="text" inputmode="decimal" placeholder="0" value="{{shipKg}}" onChange="{{setShipKg}}" style="flex-grow: 1; min-width: 0; box-sizing: border-box; border: 1px solid #3A3A3A; border-radius: 10px; background: #171717; padding: 10px 12px; font-family: inherit; font-size: 18px; font-weight: 700; color: #F5F5F5"><span style="font-size: 15px; font-weight: 700; color: #A3A3A3">kg</span></div>
+<sc-if value="{{shipCostOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-weight: 800; color: #F5A524">Prix d'envoi : {{shipCost}} ¥ <span style="font-size: 12px; font-weight: 500; color: #C9B48A">({{shipCostDetail}})</span></span></sc-if>
+</div>
+</sc-if>
 <sc-if value="{{shipBilOn}}" hint-placeholder-val="{{ false }}">
 <div style="background: #111111; border: 1px solid #3A3A3A; border-radius: 16px; overflow: hidden; text-align: left">
 <div style="padding: 10px 14px 2px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #A3A3A3">Bilan de paiement</div>
@@ -1834,12 +1871,17 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </sc-if>
 
 <sc-if value="{{cargoAskOn}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; background: rgba(17, 17, 19, 0.45); display: flex; flex-direction: column; justify-content: flex-end; z-index: 20">
-<div role="dialog" aria-label="Déposer au cargo" style="background: #171717; border-radius: 20px 20px 0 0; padding: 22px 16px 34px; display: flex; flex-direction: column; gap: 14px">
-<div style="width: 48px; height: 48px; border-radius: 999px; background: #173A22; color: #4ADE80; display: flex; align-items: center; justify-content: center; font-size: 22px">🚚</div>
+<div style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 35">
+<div role="dialog" aria-label="Déposer au cargo" style="width: 100%; max-width: 340px; max-height: 88%; overflow-y: auto; box-sizing: border-box; background: #171717; border: 1px solid #3A3A3A; border-radius: 22px; padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 14px; text-align: center">
+<div style="align-self: center; width: 56px; height: 56px; border-radius: 999px; background: #173A22; color: #4ADE80; display: flex; align-items: center; justify-content: center; font-size: 26px">🚚</div>
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 18px; font-weight: 700">Marchandise déposée au cargo ?</span>
+<span style="font-size: 19px; font-weight: 800">Marchandise déposée au cargo ?</span>
 <span class="mut" style="font-size: 14px; line-height: 1.45">Cargo : <b style="color: #F5F5F5">{{shipCargoName}}</b>. La commande passera au statut « Déposée au cargo » et ira dans Terminées.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; text-align: left; background: #111111; border: 1px solid #3A3A3A; border-radius: 14px; padding: 10px 12px">
+<label for="gc-ship-kg" style="font-size: 13px; font-weight: 600">Poids déposé <span class="mut" style="font-weight: 400">(facultatif)</span></label>
+<div style="display: flex; align-items: center; gap: 8px"><input id="gc-ship-kg" type="text" inputmode="decimal" placeholder="0" value="{{shipKg}}" onChange="{{setShipKg}}" style="flex-grow: 1; min-width: 0; box-sizing: border-box; border: 1px solid #3A3A3A; border-radius: 10px; background: #171717; padding: 10px 12px; font-family: inherit; font-size: 18px; font-weight: 700; color: #F5F5F5"><span style="font-size: 15px; font-weight: 700; color: #A3A3A3">kg</span></div>
+<sc-if value="{{shipCostOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-weight: 800; color: #F5A524">Prix d'envoi : {{shipCost}} ¥ <span style="font-size: 12px; font-weight: 500; color: #C9B48A">({{shipCostDetail}})</span></span></sc-if>
 </div>
 <sc-if value="{{shipBilOn}}" hint-placeholder-val="{{ false }}">
 <div style="background: #111111; border: 1px solid #3A3A3A; border-radius: 16px; overflow: hidden; text-align: left">
@@ -2515,12 +2557,18 @@ class Component extends DCLogic {
     if (rest > 0) rows.push({ label: "Reste à payer", val: f(rest), color: "#FF453A", sub: "" });
     if (rest < 0) rows.push({ label: "Payé en trop", val: f(rest), color: "#F5A524", sub: "" });
     if (W.tot > 0) rows.push({ label: "Articles manquants", val: "− " + f(W.tot), color: "#F5A524", sub: W.lines.map((x) => x.n + " × " + x.name).join(" · ") });
+    if (o.missRefunded) rows.push({ label: "Pièces manquantes", val: "remboursées ✓", color: "#4ADE80", sub: "" });
+    if (o.settled && net !== 0) {
+      rows.push({ label: net > 0 ? "Différence payée" : "Différence remboursée", val: f(net) + " ✓", color: "#4ADE80", sub: "Marquée « Réglé »" });
+      return { on: true, rows: rows.map((x) => Object.assign({ hasSub: !!x.sub }, x)), net: 0, rawNet: net, netLabel: "Réglé", netVal: "✓", netColor: "#4ADE80", netBg: "#173A22", netBd: "#22A04B", short: "Réglé", rest: 0 };
+    }
     const netLabel = net > 0 ? "À payer" : net < 0 ? "À te rembourser" : "Tout est réglé";
-    return { on: rest !== 0 || W.tot > 0, rows: rows.map((x) => Object.assign({ hasSub: !!x.sub }, x)), net: net, netLabel: netLabel, netVal: net === 0 ? "✓" : f(net),
+    return { rawNet: net, on: rest !== 0 || W.tot > 0 || !!o.missRefunded, rows: rows.map((x) => Object.assign({ hasSub: !!x.sub }, x)), net: net, netLabel: netLabel, netVal: net === 0 ? "✓" : f(net),
       netColor: net > 0 ? "#FF453A" : net < 0 ? "#F5A524" : "#4ADE80", netBg: net > 0 ? "#2A1414" : net < 0 ? "#2A2010" : "#173A22", netBd: net > 0 ? "#7A1A16" : net < 0 ? "#4F3A12" : "#22A04B",
       short: net > 0 ? f(net) + " à payer" : net < 0 ? f(net) + " à te rembourser" : "Tout est réglé", rest: rest };
   }
   owedOf(o) {
+    if (o && o.missRefunded) return { tot: 0, lines: [], unknown: 0 };
     const L = ((o && o.oi) || []).filter((x) => (x.picked || 0) < x.qty).map((x) => ({ n: x.qty - (x.picked || 0), price: typeof x.price === "number" ? x.price : parseFloat(String(x.price || "").replace(",", ".")), name: (x.name || "Article") + (x.color ? " " + String(x.color).toLowerCase() : "") }));
     const known = L.filter((x) => isFinite(x.price));
     const tot = Math.round(known.reduce((a, x) => a + x.n * x.price, 0) * 100) / 100;
@@ -2935,20 +2983,21 @@ class Component extends DCLogic {
         track: (() => { const lvl = o.status === "shipped" ? 3 : o.status === "picked" ? 2 : 1; const cur = o.status === "picked" ? "#60A5FA" : o.pickup < TODAY ? "#FF453A" : "#F5A524"; return [0, 1, 2].map((i) => { const done = i < lvl, now = i === lvl && lvl < 3; return { lineShow: i === 0 ? "none" : "block", line: i < lvl ? "#4ADE80" : i === lvl ? cur : "#3A3A3A", bg: done ? "#4ADE80" : now ? "#171717" : "#171717", bd: done ? "#4ADE80" : now ? cur : "#4A4A4A" }; }); })(),
         v4Bg: o.status !== "ordered" ? "#171717" : o.pickup < TODAY ? "#2B1110" : o.pickup === TODAY ? "#2A2010" : "#171717",
         v4Bd: o.status === "picked" ? "#1D3A5C" : o.status !== "ordered" ? "#3A3A3A" : o.pickup < TODAY ? "#7A1A16" : o.pickup === TODAY ? "#4F3A12" : "#3A3A3A",
-        whenShort: o.status === "shipped" ? (o.cargoKey ? cargoName(o.cargoKey) : "") : o.status === "picked" ? "à déposer" : o.pickup < TODAY ? "depuis le " + fmtD(o.pickup) : o.pickup === TODAY ? "auj. · " + fmtD(o.pickup) : o.pickup === TOMORROW ? "demain · " + fmtD(o.pickup) : fmtD(o.pickup), qIcon: o.status === "picked" ? "🚚" : "✓", hasQuick: o.status !== "shipped" && !o.deleted, qLabel: o.status === "picked" ? "🚚  Déposer au cargo" : "✓  Récupérée", qBg: "#22A04B", quick: () => { if (o.status === "picked") { openOrder(o.id)(); setTimeout(() => { try { const el = document.querySelector("[data-gc-cargo]"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 250); return; } const ship = o.status === "picked"; const miss = ship && this.owedOf(o).lines.length > 0; this.setState({ quickAsk: { id: o.id, kind: ship ? "ship" : "pick" }, quickCargo: this.state.cargos.length === 1 ? this.state.cargos[0].key : null, quickErr: false, shipCount: miss ? 4 : 0 }); if (miss) this.startShipCount(); }, subline: supOf(o.supKey).name, day: (o.status === "shipped" && o.shippedAt ? o.shippedAt : o.status === "picked" && o.pickedAt ? o.pickedAt : o.pickup).slice(8, 10), mon: ["JANV", "FÉVR", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"][parseInt((o.status === "shipped" && o.shippedAt ? o.shippedAt : o.status === "picked" && o.pickedAt ? o.pickedAt : o.pickup).slice(5, 7), 10) - 1], open: openOrder(o.id) }, styleOf(ls.k, ls.lvl), { status: ls.st });
+        whenShort: o.status === "shipped" ? (o.cargoKey ? cargoName(o.cargoKey) : "") : o.status === "picked" ? "à déposer" : o.pickup < TODAY ? "depuis le " + fmtD(o.pickup) : o.pickup === TODAY ? "auj. · " + fmtD(o.pickup) : o.pickup === TOMORROW ? "demain · " + fmtD(o.pickup) : fmtD(o.pickup), qIcon: o.status === "picked" ? "🚚" : "✓", hasQuick: o.status !== "shipped" && !o.deleted, qLabel: o.status === "picked" ? "🚚  Déposer au cargo" : "✓  Récupérée", qBg: "#22A04B", quick: () => { if (o.status === "picked") { openOrder(o.id)(); setTimeout(() => { try { const el = document.querySelector("[data-gc-cargo]"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 250); return; } const ship = o.status === "picked"; const miss = ship && this.owedOf(o).lines.length > 0; this.setState({ shipKg: "", quickAsk: { id: o.id, kind: ship ? "ship" : "pick" }, quickCargo: this.state.cargos.length === 1 ? this.state.cargos[0].key : null, quickErr: false, shipCount: miss ? 4 : 0 }); if (miss) this.startShipCount(); }, subline: supOf(o.supKey).name, day: (o.status === "shipped" && o.shippedAt ? o.shippedAt : o.status === "picked" && o.pickedAt ? o.pickedAt : o.pickup).slice(8, 10), mon: ["JANV", "FÉVR", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"][parseInt((o.status === "shipped" && o.shippedAt ? o.shippedAt : o.status === "picked" && o.pickedAt ? o.pickedAt : o.pickup).slice(5, 7), 10) - 1], open: openOrder(o.id) }, styleOf(ls.k, ls.lvl), { status: ls.st });
     };
     const coursList = live.filter((o) => o.status !== "shipped").map(card).sort((x, y) => x.rank - y.rank || (x.pickup < y.pickup ? -1 : x.pickup > y.pickup ? 1 : x._i - y._i));
     const finiList = live.filter((o) => o.status === "shipped").map(card);
     const fv = ["cmd", "rec", "dep", "fini"].indexOf(s.filter) >= 0 ? s.filter : "rec";
     const fini = fv === "fini";
     const cmdList = coursList.filter((o) => o.g3 >= 3);
-    const recList = coursList.filter((o) => o.g3 === 0 || o.g3 === 1);
+    const laterList = live.filter((o) => o.missLater && (o.missing || []).length && !o.missRefunded && o.status !== "ordered").map((o, i) => Object.assign(card(o, 900 + i), { g3: 5 }));
+    const recList = coursList.filter((o) => o.g3 === 0 || o.g3 === 1).concat(laterList);
     const depList = coursList.filter((o) => o.g3 === 2);
     const shown = fv === "fini" ? finiList : fv === "cmd" ? cmdList : fv === "dep" ? depList : recList;
     if ((s.cmdV === "v3" || s.cmdV === "v4") && !fini) {
       shown.sort((x, y) => x.g3 - y.g3 || (x.pickup < y.pickup ? -1 : x.pickup > y.pickup ? 1 : x._i - y._i));
       const dDot = (d) => { const t = fmtD(d); return /(janv|févr|avr|juil|sept|oct|nov|déc)$/.test(t) ? t + "." : t; };
-      const HEAD = { 0: ["En retard", "#FF453A"], 1: ["Aujourd'hui", "#30C05A"], 2: ["À déposer au cargo", "#30C05A"], 3: ["Demain", "#D4D4D4"], 4: ["Plus tard", "#8E8E93"] };
+      const HEAD = { 5: ["Pièces à récupérer plus tard", "#F5A524"], 0: ["En retard", "#FF453A"], 1: ["Aujourd'hui", "#30C05A"], 2: ["À déposer au cargo", "#30C05A"], 3: ["Demain", "#D4D4D4"], 4: ["Plus tard", "#8E8E93"] };
       shown.forEach((o, i) => { const h = HEAD[o.g3] || ["", "#8E8E93"]; o.headOn = i === 0 || shown[i - 1].g3 !== o.g3; o.head = h[0]; o.headColor = h[1]; o.headCount = String(shown.filter((x) => x.g3 === o.g3).length); o.dateOn = o.g3 !== 1 && o.g3 !== 3; });
     } else shown.forEach((o, i) => { o.dateOn = true; o.headOn = fini && s.cmdV === "v3" && i === 0; o.head = "Terminées"; o.headColor = "#4ADE80"; o.headCount = String(shown.length); });
     shown.forEach((o) => { o.rightDateOn = o.statusRaw === "ordered"; o.quickOn = o.statusRaw === "picked"; o.dateDisp = o.rightDateOn || o.dateOn === false || o.statusRaw === "picked" ? "none" : "flex"; });
@@ -3357,6 +3406,14 @@ class Component extends DCLogic {
       galCancelDel: () => this.setState({ galAsk: false }),
       galConfirmDel: () => { if (galCur) delGal([galCur.raw]); },
       galHasOrder: !!(galCur && galCur.orderId),
+      galCanAttach: !!(galCur && galCur.kind === "gal" && galCur.src),
+      galAttachOpen: () => this.setState({ galAttach: true, galAttachCat: this.state.galAttachCat || "prod" }),
+      galAttachClose: () => this.setState({ galAttach: false }),
+      galAttachOn: !!s.galAttach && !!galCur,
+      galAttachCats: [["prod", "Produits"], ["bon", "Paiement"], ["chat", "Conversation"], ["autre", "Autre"]].map((x) => { const a = (s.galAttachCat || "prod") === x[0]; return { label: x[1], bg: a ? "#F5F5F5" : "#171717", fg: a ? "#111111" : "#D4D4D4", bd: a ? "#F5F5F5" : "#3A3A3A", pick: () => this.setState({ galAttachCat: x[0] }) }; }),
+      galAttachOrders: live.filter((o) => o.status !== "shipped").concat(live.filter((o) => o.status === "shipped")).map((o) => ({ name: names(o.oi), sub: supOf(o.supKey).name + " · " + (o.status === "ordered" ? "commandée" : o.status === "picked" ? "récupérée" : "déposée"),
+        pick: () => { const g = galCur && galCur.raw; if (!g || g.kind !== "gal") return; const st = this.state; const k = st.galAttachCat || "prod"; const P = this.proofsOf(o); P[k] = (P[k] || []).concat([g.src]); const ph = Object.assign({}, o.photos, { [k]: ((o.photos || {})[k] || 0) + 1 }); const gp = (st.galPhotos || []).filter((x, j) => j !== g.gi);
+          this.setState({ galAttach: false, galIdx: null, galPhotos: gp, orders: st.orders.map((y) => (y.id === o.id ? Object.assign({}, y, { proofs: P, srcs: P.prod, photos: ph }) : y)), toast: "Photo ajoutée à la commande" }); if (this.toastT) clearTimeout(this.toastT); this.toastT = setTimeout(() => this.setState({ toast: "" }), 1800); } })),
       galOpen: !!galCur, galPos: galCur ? (s.galIdx + 1) + " / " + gallery.length : "",
       galSup: "", galKind: "", galBg: galCur ? galCur.bg : "#3A3A3A", galNoSrc: !galCur || !galCur.src,
       galClose: () => this.setState({ galIdx: null, galAsk: false }),
@@ -3505,7 +3562,7 @@ class Component extends DCLogic {
       chkPct: (() => { if (!curO) return "0%"; const t = curO.oi.reduce((a, x) => a + x.qty, 0) || 1; const d = curO.oi.reduce((a, x) => a + Math.min(x.qty, x.picked || 0), 0); return Math.round((d / t) * 100) + "%"; })(),
       chkLabel: (() => { if (!curO) return ""; const t = curO.oi.reduce((a, x) => a + x.qty, 0); const d = curO.oi.reduce((a, x) => a + Math.min(x.qty, x.picked || 0), 0); return d + " / " + t + " pièces"; })(),
       toastOn: !!s.toast, toastText: s.toast,
-      pickAnimOn: !!s.pickAnim, pickAnimMiss: !!(s.pickAnim && s.pickAnim.miss), pickAnimAmount: s.pickAnim ? s.pickAnim.miss : "", pickAnimWhat: s.pickAnim ? s.pickAnim.what : "",
+      pickAnimOn: !!s.pickAnim, pickAnimMiss: !!(s.pickAnim && s.pickAnim.miss), pickAnimAmount: s.pickAnim ? s.pickAnim.miss : "", pickAnimWhat: s.pickAnim ? s.pickAnim.what : "", pickAnimSub: !!(s.pickAnim && s.pickAnim.what && !s.pickAnim.miss),
       pickAnimTitle: (s.pickAnim && s.pickAnim.title) || "Commande récupérée", pickAnimRing: "#4ADE80", pickAnimBg: "#22A04B", pickAnimFade: s.pickAnim && s.pickAnim.out ? "gcfadeout .3s ease-in forwards" : "gcfade .25s ease-out both",
       closePickAnim: () => { if (this.animT) clearTimeout(this.animT); if (this.animT2) clearTimeout(this.animT2); if (this.state.pickAnim && !this.state.pickAnim.out) { this.setState({ pickAnim: Object.assign({}, this.state.pickAnim, { out: true }) }); this.animT2 = setTimeout(() => this.setState({ pickAnim: null }), 300); } },
       pickAskSub: curO ? names(curO.oi) + " · " + supOf(curO.supKey).name : "",
@@ -3536,6 +3593,25 @@ class Component extends DCLogic {
       pickBtnLabel: (s.pickCount || 0) > 0 ? "Confirmer (" + s.pickCount + ")" : "Confirmer",
       pickBtnBg: (s.pickCount || 0) > 0 ? "#3A3A3A" : "#22A04B", pickBtnFg: (s.pickCount || 0) > 0 ? "#8E8E93" : "#FFFFFF",
       dMissingOn: !!curO && (curO.missing || []).length > 0,
+      missActsOn: !!curO && (curO.missing || []).length > 0 && !curO.missRefunded,
+      missLaterOff: !(curO && curO.missLater), missLaterOnF: !!(curO && curO.missLater),
+      missRefundedOn: !!(curO && curO.missRefunded),
+      ...(() => {
+        const upd = (patch, label) => this.setState({ orders: s.orders.map((o) => (o.id === s.curId ? Object.assign({}, o, patch) : o)), log: this.logEntries([{ label: label, before: "", after: "", order: curO ? names(curO.oi) + " · " + supOf(curO.supKey).name : "" }]) });
+        return {
+          missLater: () => upd({ missLater: true }, "Pièces manquantes : à récupérer plus tard"),
+          missGot: () => { this.playDing("pick"); upd({ missLater: false, missing: [], oi: curO.oi.map((it) => Object.assign({}, it, { picked: it.qty })) }, "Pièces manquantes récupérées"); },
+          missRefund: () => upd({ missRefunded: true, missLater: false }, "Pièces manquantes remboursées par le fournisseur"),
+          missUnrefund: () => upd({ missRefunded: false }, "Remboursement des pièces manquantes annulé")
+        };
+      })(),
+      ...(() => {
+        const B = curO ? this.bilanOf(curO, curO.status !== "ordered") : null;
+        const on = !!B && (!!curO.settled || (B.rawNet || 0) !== 0);
+        return { settleOn: on, settleLabel: curO && curO.settled ? "Annuler « Réglé »" : (B && B.rawNet > 0 ? "Réglé : j'ai payé la différence" : "Réglé : le fournisseur m'a remboursé"),
+          settleBg: curO && curO.settled ? "#171717" : "#22A04B", settleFg: curO && curO.settled ? "#A3A3A3" : "#FFFFFF", settleBd: curO && curO.settled ? "#3A3A3A" : "#22A04B",
+          toggleSettle: () => this.setState({ orders: s.orders.map((o) => (o.id === s.curId ? Object.assign({}, o, { settled: !o.settled, settledAt: o.settled ? null : TODAY }) : o)), log: this.logEntries([{ label: curO.settled ? "« Réglé » annulé" : "Bilan marqué « Réglé »", before: "", after: "", order: names(curO.oi) + " · " + supOf(curO.supKey).name }]) }) };
+      })(),
       dMissingTitle: (() => { const M = (curO && curO.missing) || []; const n = M.reduce((a, x) => a + x.n, 0); return n > 1 ? n + " pièces manquantes" : "1 pièce manquante"; })(),
       dMissingDetail: ((curO && curO.missing) || []).map((x) => x.name + " : " + x.got + " / " + x.qty + " récupérées").join(" · "),
       pickAskDetail: remaining > 0 ? "Les " + remaining + " articles restants seront marqués comme récupérés." : "Tous les articles sont déjà comptés comme récupérés.",
@@ -3554,6 +3630,9 @@ class Component extends DCLogic {
       },
       cargoStepOn: !!curO && curO.status === "picked",
       cargoDoneOn: !!curO && curO.status === "shipped",
+      trackOn: !!curO && curO.status !== "ordered", trackVal: (curO && curO.tracking) || "",
+      saveTrack: (e) => { const v = String(e.target.value || "").trim(); if (!curO || v === (curO.tracking || "")) return; this.setState({ orders: s.orders.map((o) => (o.id === s.curId ? Object.assign({}, o, { tracking: v }) : o)), log: this.logEntries([{ label: "Numéro de suivi", before: curO.tracking || "", after: v, order: names(curO.oi) + " · " + supOf(curO.supKey).name }]) }); },
+      shipInfoOn: !!(curO && curO.shipKg), shipInfo: curO && curO.shipKg ? "Envoi : " + String(curO.shipKg).replace(".", ",") + " kg" + (curO.shipCost != null ? " · " + this.fmt(curO.shipCost) + " ¥" : "") : "",
       cargoDoneLabel: curO && curO.status === "shipped" ? "Déposé chez " + cargoName(curO.cargoKey) + (curO.shippedAt ? " le " + fmtD(curO.shippedAt) : "") : "",
       cargoChoices: s.cargos.map((c) => { const a = s.pickCargo === c.key; return { label: c.name, bg: a ? "#F5F5F5" : "#171717", fg: a ? "#171717" : "#F5F5F5", bd: a ? "#F5F5F5" : "#4A4A4A", pick: () => this.setState({ pickCargo: c.key, shipErr: false }) }; }),
       noCargoChoices: s.cargos.length === 0,
@@ -3566,12 +3645,14 @@ class Component extends DCLogic {
         if (!k && s.cargos.length === 1) k = s.cargos[0].key;
         if (!k) { this.setState({ shipErr: true }); return; }
         const miss = !!curO && this.owedOf(curO).lines.length > 0;
-        this.setState({ pickCargo: k, cargoAsk: true, shipErr: false, shipCount: miss ? 4 : 0 });
+        this.setState({ pickCargo: k, cargoAsk: true, shipErr: false, shipCount: miss ? 4 : 0, shipKg: "" });
         if (miss) this.startShipCount();
       },
       cancelShip: () => this.setState({ cargoAsk: false, shipCount: 0 }),
+      shipKg: s.shipKg || "", setShipKg: (e) => this.setState({ shipKg: e.target.value }),
+      ...(() => { const key = s.quickAsk && s.quickAsk.kind === "ship" ? s.quickCargo : s.pickCargo; const c = s.cargos.find((x) => x.key === key); const r = c ? parseFloat(String(c.rate || "").replace(",", ".")) : NaN; const kg = parseFloat(String(s.shipKg || "").replace(",", ".")); const ok = isFinite(r) && isFinite(kg) && kg > 0; const cost = ok ? Math.round(r * kg * 100) / 100 : 0; this.shipNow = ok ? { kg: kg, cost: cost } : (isFinite(kg) && kg > 0 ? { kg: kg, cost: null } : null); return { shipCostOn: ok, shipCost: ok ? this.fmt(cost) : "", shipCostDetail: ok ? String(kg).replace(".", ",") + " kg × " + c.rate + " ¥" + " · ≈ " + (cost / RATE).toFixed(0) + " €" : "" }; })(),
       canShip: !!s.pickCargo && s.cargos.some((c) => c.key === s.pickCargo),
-      confirmShip: () => { if (!s.pickCargo || (s.shipCount || 0) > 0) return; this.setState({ cargoAsk: false, orders: s.orders.map((o) => (o.id === s.curId ? Object.assign({}, o, { status: "shipped", cargoKey: s.pickCargo, shippedAt: TODAY }) : o)), log: this.logEntries([{ label: "Déposée au cargo", before: "À déposer au cargo", after: "Déposée au cargo · " + cargoName(s.pickCargo), order: curO ? names(sv.oi) + " · " + supOf(curO.supKey).name : "" }]) }); },
+      confirmShip: () => { if (!s.pickCargo || (s.shipCount || 0) > 0) return; const W = this.shipNow; this.playDing("pick"); this.playPickAnim(2000); this.setState({ pickAnim: { k: Date.now(), miss: "", what: W && W.cost != null ? String(W.kg).replace(".", ",") + " kg · " + this.fmt(W.cost) + " ¥ d'envoi" : "", title: "Déposée au cargo" }, tab: "commandes", cargoAsk: false, shipKg: "", orders: s.orders.map((o) => (o.id === s.curId ? Object.assign({}, o, { status: "shipped", cargoKey: s.pickCargo, shippedAt: TODAY }, W ? { shipKg: W.kg, shipCost: W.cost } : {}) : o)), log: this.logEntries([{ label: "Déposée au cargo", before: "À déposer au cargo", after: "Déposée au cargo · " + cargoName(s.pickCargo), order: curO ? names(sv.oi) + " · " + supOf(curO.supKey).name : "" }]) }); },
       deleteOpen: s.deleteOpen,
       askDelete: () => this.setState({ deleteOpen: true }),
       closeDelete: () => this.setState({ deleteOpen: false }),
@@ -3691,7 +3772,8 @@ class Component extends DCLogic {
         }
         if (!s.quickCargo || !s.cargos.some((c) => c.key === s.quickCargo)) { this.setState({ quickErr: true }); return; }
         if ((s.shipCount || 0) > 0) return;
-        this.setState({ quickAsk: null, quickErr: false, orders: s.orders.map((o) => (o.id === q.id ? Object.assign({}, o, { status: "shipped", cargoKey: s.quickCargo, shippedAt: TODAY }) : o)), log: this.logEntries([{ label: "Déposée au cargo", before: "À déposer au cargo", after: "Déposée au cargo · " + cargoName(s.quickCargo), order: tag }]) });
+        const W = this.shipNow; this.playDing("pick"); this.playPickAnim(2000);
+        this.setState({ pickAnim: { k: Date.now(), miss: "", what: W && W.cost != null ? String(W.kg).replace(".", ",") + " kg · " + this.fmt(W.cost) + " ¥ d'envoi" : "", title: "Déposée au cargo" }, quickAsk: null, quickErr: false, shipKg: "", orders: s.orders.map((o) => (o.id === q.id ? Object.assign({}, o, { status: "shipped", cargoKey: s.quickCargo, shippedAt: TODAY }, W ? { shipKg: W.kg, shipCost: W.cost } : {}) : o)), log: this.logEntries([{ label: "Déposée au cargo", before: "À déposer au cargo", after: "Déposée au cargo · " + cargoName(s.quickCargo), order: tag }]) });
       },
       openCam: () => { if (this.camBlocked()) { this.clickNativeCam(); return; } this.setState({ camOn: true, camShots: [], camErr: "", camReady: false, camFlash: false, quickCam: false }); },
       pickNative: (e) => { const q = this.state.quickCam; const files = Array.from((e && e.target && e.target.files) || []); try { e.target.value = ""; } catch (x) {} this.stopCam(); this.setState({ camOn: false, camErr: "", camShots: [] }); if (!files.length) return; Promise.all(files.map((f) => this.fileToData(f))).then((srcs) => { if (q) { this.setState({ galPhotos: (this.state.galPhotos || []).concat(srcs.filter((x) => x)), tab: "galerie", photoSheet: null, sheetMode: "main", quickCam: false }); return; } this.addLinePhotos(srcs); this.setState({ photoSheet: null, sheetMode: "main" }); }); },
