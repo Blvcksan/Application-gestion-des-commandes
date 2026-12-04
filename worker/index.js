@@ -150,6 +150,58 @@ function summary(data, kind) {
   if (!parts.length) return null;
   return { title: late.length ? "⚠️ Commandes en retard" : "Tes commandes du jour", body: parts.join(" · ") + "." };
 }
+
+// ——— Taux de change et heures de prière, vérifiés en ligne toutes les 30 minutes ———
+async function refreshRate(db) {
+  const out = { at: Date.now() };
+  try {
+    const r = await fetch("https://open.er-api.com/v6/latest/EUR");
+    const j = await r.json();
+    if (j && j.result === "success" && j.rates && j.rates.CNY) { out.live = Number(j.rates.CNY); out.liveAt = j.time_last_update_unix ? j.time_last_update_unix * 1000 : null; }
+  } catch (e) {}
+  try {
+    const r = await fetch("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml");
+    const t = await r.text();
+    const m = t.match(/currency=['"]CNY['"]\s+rate=['"]([\d.]+)['"]/);
+    const d = t.match(/time=['"](\d{4}-\d{2}-\d{2})['"]/);
+    if (m) { out.ecb = Number(m[1]); out.ecbDate = d ? d[1] : null; }
+  } catch (e) {}
+  const prev = JSON.parse((await kvGet(db, "rate")) || "{}");
+  const next = Object.assign({}, prev, out, { ok: !!(out.live || out.ecb), checkedAt: Date.now() });
+  if (out.live || out.ecb) next.at = Date.now();
+  else next.at = prev.at || null;
+  await kvSet(db, "rate", JSON.stringify(next));
+  return next;
+}
+async function prayerFor(db, lat, lng, date) {
+  const key = "pray:" + lat.toFixed(2) + "," + lng.toFixed(2) + ":" + date;
+  const c = await kvGet(db, key);
+  if (c) { const o = JSON.parse(c); if (Date.now() - o.at < 30 * 60e3) return o; }
+  try {
+    const [y, m, d] = date.split("-");
+    const r = await fetch("https://api.aladhan.com/v1/timings/" + d + "-" + m + "-" + y + "?latitude=" + lat + "&longitude=" + lng + "&method=3&school=0");
+    const j = await r.json();
+    if (!j || j.code !== 200 || !j.data || !j.data.timings) throw new Error("aladhan");
+    const T = j.data.timings, pick = (k) => String(T[k] || "").slice(0, 5);
+    const o = { at: Date.now(), date, lat, lng, tz: (j.data.meta && j.data.meta.timezone) || "", method: (j.data.meta && j.data.meta.method && j.data.meta.method.name) || "Muslim World League",
+      times: { Fajr: pick("Fajr"), Dhuhr: pick("Dhuhr"), Asr: pick("Asr"), Maghrib: pick("Maghrib"), Isha: pick("Isha") } };
+    if (!/^\d\d:\d\d$/.test(o.times.Fajr)) throw new Error("format");
+    await kvSet(db, key, JSON.stringify(o));
+    return o;
+  } catch (e) {
+    return c ? JSON.parse(c) : null;
+  }
+}
+async function refreshInfo(db) {
+  await refreshRate(db);
+  const last = JSON.parse((await kvGet(db, "pray_last")) || '{"lat":23.13,"lng":113.26}');
+  const t0 = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), t1 = new Date(Date.now() + 8 * 3600e3 + 864e5).toISOString().slice(0, 10);
+  await prayerFor(db, last.lat, last.lng, t0);
+  await prayerFor(db, last.lat, last.lng, t1);
+  const old = new Date(Date.now() + 8 * 3600e3 - 2 * 864e5).toISOString().slice(0, 10);
+  await db.prepare("DELETE FROM kv WHERE k LIKE 'pray:%' AND substr(k, -10) < ?").bind(old).run();
+}
+
 async function hourly(env) {
   const db = env.DB;
   await setup(db);
@@ -222,6 +274,21 @@ async function api(req, env, url) {
     ]);
     const left = await db.prepare("SELECT COUNT(*) AS n FROM recovery_codes").first();
     return json({ ok: true, left: left ? left.n : 0 }, 200, { "set-cookie": await newSession(req, db) });
+  }
+
+  if (path === "/api/info" && method === "GET") {
+    let R = JSON.parse((await kvGet(db, "rate")) || "null");
+    if (!R || !R.checkedAt || Date.now() - R.checkedAt > 30 * 60e3) R = await refreshRate(db);
+    const num = (v, lo, hi) => { const n = Number(v); return isFinite(n) && n >= lo && n <= hi ? Math.round(n * 100) / 100 : null; };
+    const lat = num(url.searchParams.get("lat"), -90, 90), lng = num(url.searchParams.get("lng"), -180, 180);
+    const okDate = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d : null);
+    const d1 = okDate(url.searchParams.get("d1")), d2 = okDate(url.searchParams.get("d2"));
+    let P = null;
+    if (lat != null && lng != null && d1) {
+      await kvSet(db, "pray_last", JSON.stringify({ lat, lng }));
+      P = { today: await prayerFor(db, lat, lng, d1), tomorrow: d2 ? await prayerFor(db, lat, lng, d2) : null };
+    }
+    return json({ rate: R, prayer: P });
   }
 
   if (path === "/api/push/last" && method === "GET") {
@@ -339,7 +406,7 @@ async function api(req, env, url) {
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(hourly(env));
+    ctx.waitUntil((async () => { try { await setup(env.DB); await refreshInfo(env.DB); } catch (e) {} await hourly(env); })());
   },
   async fetch(req, env) {
     const url = new URL(req.url);
