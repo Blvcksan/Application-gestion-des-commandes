@@ -304,6 +304,21 @@ async function api(req, env, url) {
     return json({ rate: R, prayer: P });
   }
 
+  if (path === "/api/selftest" && method === "GET") {
+    // Vérifie qu'une photo écrite dans la base revient à l'identique (sans toucher aux vraies données).
+    const bytes = new Uint8Array(256); for (let i = 0; i < 256; i++) bytes[i] = i;
+    const id = "selftest";
+    await db.prepare("INSERT OR REPLACE INTO photos (id, type, bytes, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, "image/jpeg", 256, bytes.buffer, Date.now()).run();
+    const row = await db.prepare("SELECT data FROM photos WHERE id = ?").bind(id).first();
+    await db.prepare("DELETE FROM photos WHERE id = ?").bind(id).run();
+    const d = row && row.data;
+    const kind = d instanceof ArrayBuffer ? "ArrayBuffer" : ArrayBuffer.isView(d) ? "TypedArray" : Array.isArray(d) ? "Array" : typeof d;
+    const back = d instanceof ArrayBuffer ? new Uint8Array(d) : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : Array.isArray(d) ? Uint8Array.from(d) : new Uint8Array(0);
+    let same = back.length === 256; for (let i = 0; same && i < 256; i++) same = back[i] === i;
+    const n = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS b FROM photos").first();
+    return json({ blobKind: kind, roundTripOk: same, photos: n ? n.n : 0, photoBytes: n ? n.b : 0 });
+  }
+
   if (path === "/api/push/last" && method === "GET") {
     const ep = url.searchParams.get("ep") || "";
     const ok = ep && (await db.prepare("SELECT ep_hash FROM push_subs WHERE ep_hash = ?").bind(await sha256(ep)).first());
