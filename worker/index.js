@@ -154,6 +154,17 @@ function summary(data, kind) {
 // ——— Taux de change et heures de prière, vérifiés en ligne toutes les 30 minutes ———
 async function refreshRate(db) {
   const out = { at: Date.now() };
+  // 1) Cours du marché en continu (comme Google) : Yahoo Finance EUR/CNY.
+  for (const host of ["query1", "query2"]) {
+    if (out.market) break;
+    try {
+      const r = await fetch("https://" + host + ".finance.yahoo.com/v8/finance/chart/EURCNY=X?interval=1m&range=1d", { headers: { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", Accept: "application/json" } });
+      const j = await r.json();
+      const m = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
+      if (m && m.regularMarketPrice > 1 && m.regularMarketPrice < 20) { out.market = Number(m.regularMarketPrice); out.marketAt = m.regularMarketTime ? m.regularMarketTime * 1000 : Date.now(); }
+    } catch (e) {}
+  }
+  // 2) Secours : taux du jour publié une fois par jour.
   try {
     const r = await fetch("https://open.er-api.com/v6/latest/EUR");
     const j = await r.json();
@@ -167,8 +178,10 @@ async function refreshRate(db) {
     if (m) { out.ecb = Number(m[1]); out.ecbDate = d ? d[1] : null; }
   } catch (e) {}
   const prev = JSON.parse((await kvGet(db, "rate")) || "{}");
-  const next = Object.assign({}, prev, out, { ok: !!(out.live || out.ecb), checkedAt: Date.now() });
-  if (out.live || out.ecb) next.at = Date.now();
+  if (out.market && out.ecb && Math.abs(out.market - out.ecb) / out.ecb > 0.05) delete out.market; // valeur aberrante
+  const next = Object.assign({}, prev, out, { ok: !!(out.market || out.live || out.ecb), checkedAt: Date.now() });
+  if (!out.market) { delete next.market; delete next.marketAt; }
+  if (out.market || out.live || out.ecb) next.at = Date.now();
   else next.at = prev.at || null;
   await kvSet(db, "rate", JSON.stringify(next));
   return next;

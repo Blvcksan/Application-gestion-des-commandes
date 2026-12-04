@@ -79,6 +79,13 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <sc-if value="{{lockPwOff}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{lockShowPw}}" style="border: 0; background: none; padding: 10px; font-family: inherit; font-size: 15px; color: #A3A3A3">Utiliser le mot de passe</button></sc-if>
 </form>
 </sc-if>
+<sc-if value="{{artViewOn}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.92); display: flex; flex-direction: column; justify-content: center; padding: 20px; gap: 14px">
+<div role="img" aria-label="Photo de l'article" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 16px; background-color: #111111; background-image: {{artViewImg}}; background-size: contain; background-repeat: no-repeat; background-position: center"></div>
+<span style="text-align: center; font-size: 22px; font-weight: 800; color: #F5A524">{{artViewPrice}}</span>
+<button onClick="{{artViewClose}}" style="border: 0; border-radius: 14px; background: #F5F5F5; color: #111111; font-size: 17px; font-weight: 700; min-height: 52px">Fermer</button>
+</div>
+</sc-if>
 <sc-if value="{{pushAskOn}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 86; background: rgba(0, 0, 0, 0.6); display: flex; align-items: flex-end">
 <div role="dialog" aria-label="Activer les rappels" style="width: 100%; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #3A3A3A; padding: 26px 22px max(26px, calc(env(safe-area-inset-bottom) + 16px)); display: flex; flex-direction: column; gap: 12px">
@@ -1278,6 +1285,29 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 2px"><span class="mut" style="font-size: 11px">En cours</span><span style="font-size: 18px; font-weight: 700; color: #F5A524">{{soOpen}}</span></div>
 <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 2px"><span class="mut" style="font-size: 11px">À payer</span><span style="font-size: 18px; font-weight: 700">{{soDue}} ¥</span></div>
 </div>
+<div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #171717; border: 1px solid #3A3A3A; border-radius: 999px; padding: 4px">
+<button role="tab" onClick="{{soTabOrders}}" style="border: 0; border-radius: 999px; padding: 10px; font-size: 15px; font-weight: 700; background: {{soTabOBg}}; color: {{soTabOFg}}">Commandes</button>
+<button role="tab" onClick="{{soTabArts}}" style="border: 0; border-radius: 999px; padding: 10px; font-size: 15px; font-weight: 700; background: {{soTabABg}}; color: {{soTabAFg}}">Articles · {{artCount}}</button>
+</div>
+<sc-if value="{{soShowArts}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<label style="position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; padding: 13px 8px; background: #F5F5F5; color: #111111; font-size: 15px; font-weight: 700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>Prendre en photo<input type="file" accept="image/*" capture="environment" onChange="{{artPick}}" aria-label="Prendre un article en photo" style="position: absolute; inset: 0; opacity: 0"></label>
+<label style="position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; padding: 13px 8px; background: #171717; border: 1px solid #3A3A3A; color: #F5F5F5; font-size: 15px; font-weight: 700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>Choisir des photos<input type="file" accept="image/*" multiple onChange="{{artPick}}" aria-label="Choisir des photos d'articles" style="position: absolute; inset: 0; opacity: 0"></label>
+</div>
+<sc-if value="{{artEmpty}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 28px 16px; text-align: center; font-size: 14px; color: #A3A3A3; line-height: 1.5">Aucun article pour l'instant.<br>Prends-les en photo, puis écris leur prix.</div></sc-if>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{artList}}" as="ar" hint-placeholder-count="4">
+<div style="background: #171717; border: 1px solid #3A3A3A; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+<button onClick="{{ar.view}}" aria-label="Agrandir la photo" style="border: 0; padding: 0; aspect-ratio: 1 / 1; width: 100%; background-color: #262626; background-image: {{ar.img}}; background-size: cover; background-position: center"></button>
+<div style="display: flex; align-items: center; gap: 6px; padding: 8px 8px 4px">
+<input type="text" inputmode="decimal" placeholder="Prix" value="{{ar.price}}" onChange="{{ar.setPrice}}" aria-label="Prix de l'article en yuans" style="flex-grow: 1; min-width: 0; box-sizing: border-box; border: 1px solid #3A3A3A; border-radius: 10px; background: #111111; padding: 9px 10px; font-family: inherit; font-size: 17px; font-weight: 800; color: #F5A524"><span style="font-size: 15px; font-weight: 700; color: #A3A3A3">¥</span>
+</div>
+<button onClick="{{ar.del}}" style="border: 0; background: none; padding: 6px 8px 10px; font-size: 12px; font-weight: 600; color: {{ar.delFg}}">{{ar.delLabel}}</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{soShowOrders}}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{soOrders}}" as="o" hint-placeholder-count="3">
 <sc-if value="{{o.v1}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{o.open}}" style="width: 100%; box-sizing: border-box; background: #171717; border: 1px solid {{o.tintBd}}; border-radius: 18px; padding: 0; overflow: hidden; display: flex; flex-direction: column; text-align: left">
@@ -1329,6 +1359,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </sc-if>
 </sc-for>
 <sc-if value="{{soEmpty}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 28px 16px; text-align: center; font-size: 14px; color: #A3A3A3">Aucune commande chez ce fournisseur pour l'instant.</div></sc-if>
+</sc-if>
 <div style="height: 24px"></div>
 <button class="btn" onClick="{{askSupDel}}" style="color: #FF453A; border-color: #7A1A16; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>Supprimer ce fournisseur</button>
 </div>
@@ -1988,6 +2019,7 @@ class Component extends DCLogic {
       auth: "", authPw: "", authPw2: "", authErr: "", authBusy: false, syncStatus: "",
       theme: (() => { try { return window.localStorage.getItem("gc_theme") || "dark"; } catch (e) { return "dark"; } })(), sysLight: false,
       info: (() => { try { return JSON.parse(window.localStorage.getItem("gc_info") || "null"); } catch (e) { return null; } })(), pushAsk: false,
+      supItems: {}, soTab: "orders", artView: null,
       fidOn: false, locked: false, lockPw: false, lockMsg: "", fidAsk: false, fidCan: false,
       prayOpen: false,
       prayTick: 0,
@@ -2612,7 +2644,7 @@ class Component extends DCLogic {
     return { cnyRates: true, cargos: st.cargos.map((c) => (T[c.key] && parseFloat(String(c.rate || "0").replace(",", ".")) < 15 ? Object.assign({}, c, { rate: T[c.key] }) : c)) };
   }
   persistKeys() {
-    return ["capExtra", "moreSC", "seeded", "notes", "notesSaved", "supGone", "cargoGone", "trashSups", "trashCargos", "orders", "sups", "cargos", "supPhoto", "log", "nextOrderId", "nextItemId", "supForm", "cargoForm", "lines", "newSup", "npMethod", "npAmount", "npExtra", "npProofs", "galPhotos", "trashPhotos", "todos", "noteTitle", "prayLoc", "cnyRates", "freshV"];
+    return ["capExtra", "moreSC", "seeded", "notes", "notesSaved", "supGone", "cargoGone", "trashSups", "trashCargos", "orders", "sups", "cargos", "supPhoto", "log", "nextOrderId", "nextItemId", "supForm", "cargoForm", "lines", "newSup", "npMethod", "npAmount", "npExtra", "npProofs", "galPhotos", "trashPhotos", "todos", "noteTitle", "prayLoc", "cnyRates", "freshV", "supItems"];
   }
   componentDidUpdate() {
     const light = this.state.theme === "light" || (this.state.theme === "auto" && this.state.sysLight);
@@ -2959,10 +2991,10 @@ class Component extends DCLogic {
     const t = s.tab;
     const TODAY = this.todayIso(), TOMORROW = this.addDays(TODAY, 1), AFTER = this.addDays(TODAY, 2);
     const RI = s.info && s.info.rate;
-    const RATE = (RI && (RI.live || RI.ecb)) || 7.2691;
+    const RATE = (RI && (RI.market || RI.live || RI.ecb)) || 7.2691;
     const hm = (t) => { const d = new Date(t); return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0"); };
     const RATE_OLD = !RI || !RI.at || Date.now() - RI.at > 3 * 3600e3;
-    const RATE_SRC = !RI || !(RI.live || RI.ecb) ? "Taux non vérifié (pas encore de connexion)" : (RI.live ? "Taux du marché · vérifié à " + hm(RI.checkedAt || RI.at) : "BCE · " + (RI.ecbDate || "")) + (RATE_OLD ? " · pas à jour" : "");
+    const RATE_SRC = !RI || !(RI.market || RI.live || RI.ecb) ? "Taux non vérifié (pas encore de connexion)" : (RI.market ? "Cours en direct · " + hm(RI.marketAt || RI.checkedAt) : RI.live ? "Taux du jour (secours) · vérifié à " + hm(RI.checkedAt || RI.at) : "BCE · " + (RI.ecbDate || "")) + (RATE_OLD ? " · pas à jour" : "");
     const fr = (n, d) => n.toFixed(d).replace(".", ",");
     const eurTxt = (n) => "≈ " + (n / RATE).toFixed(2).replace(".", ",") + " €";
     const months = ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"];
@@ -3353,7 +3385,7 @@ class Component extends DCLogic {
         });
     };
     return {
-      rateSrcColor: RATE_OLD ? "#F5A524" : "#4ADE80", rateEcbOn: !!(RI && RI.ecb && RI.live), rateEcb: RI && RI.ecb ? "Taux officiel BCE" + (RI.ecbDate ? " du " + RI.ecbDate.split("-").reverse().join("/") : "") + " : 1 € = " + fr(RI.ecb, 4) + " ¥" : "",
+      rateSrcColor: RATE_OLD ? "#F5A524" : "#4ADE80", rateEcbOn: !!(RI && RI.ecb && (RI.market || RI.live)), rateEcb: RI && RI.ecb ? "Taux officiel BCE" + (RI.ecbDate ? " du " + RI.ecbDate.split("-").reverse().join("/") : "") + " : 1 € = " + fr(RI.ecb, 4) + " ¥" : "",
       rateSrc: RATE_SRC, rateEurCny: fr(RATE, 4), rateCnyEur: fr(1 / RATE, 4), rate100: fr(100 / RATE, 2),
       ...(() => {
         const L = s.prayLoc && typeof s.prayLoc.lat === "number" ? s.prayLoc : { lat: 23.13, lng: 113.26, name: "Canton (par défaut)" };
@@ -3992,6 +4024,25 @@ class Component extends DCLogic {
         return Object.assign({}, base, o.deleted ? Object.assign(styleOf("deleted", 0), { when: "dans la corbeille" }) : {}, s.cmdV === "v3" || s.cmdV === "v4" ? { v2: true, v3: false, v4: false, v1: false } : {}, { subline: "Commandée le " + fmtD(o.orderDate), ordered: fmtD(o.orderDate), status: st[0], pillBg: st[1][0], pillFg: st[1][1], date: st[2], open: o.deleted ? () => this.setState({ tab: "corbeille" }) : openOrder(o.id) });
       }),
       soEmpty: !s.orders.some((o) => o.supKey === s.supView),
+      ...(() => {
+        const k = s.supView, items = ((s.supItems || {})[k] || []);
+        const art = s.soTab === "arts";
+        const upd = (fn) => this.setState((st) => ({ supItems: Object.assign({}, st.supItems || {}, { [k]: fn(((st.supItems || {})[k] || []).slice()) }) }));
+        const cur = s.artView ? items.find((x) => x.id === s.artView) : null;
+        return {
+          soShowArts: art, soShowOrders: !art, artCount: String(items.length), artEmpty: items.length === 0,
+          soTabOrders: () => this.setState({ soTab: "orders" }), soTabArts: () => this.setState({ soTab: "arts" }),
+          soTabOBg: art ? "transparent" : "#F5F5F5", soTabOFg: art ? "#A3A3A3" : "#111111", soTabABg: art ? "#F5F5F5" : "transparent", soTabAFg: art ? "#111111" : "#A3A3A3",
+          artPick: (e) => { const files = Array.from((e && e.target && e.target.files) || []); try { e.target.value = ""; } catch (x) {} if (!files.length || !k) return; Promise.all(files.map((f) => this.fileToData(f))).then((srcs) => upd((arr) => srcs.filter(Boolean).map((src, i) => ({ id: Date.now() + i, src: src, price: "" })).concat(arr))); },
+          artList: items.map((x) => ({ img: "url(" + x.src + ")", price: x.price || "",
+            setPrice: (e) => { const v = e.target.value; upd((arr) => arr.map((y) => (y.id === x.id ? Object.assign({}, y, { price: v }) : y))); },
+            view: () => this.setState({ artView: x.id }),
+            del: () => (this.state.artDel === x.id ? (upd((arr) => arr.filter((y) => y.id !== x.id)), this.setState({ artDel: null })) : this.setState({ artDel: x.id })),
+            delLabel: s.artDel === x.id ? "Confirmer la suppression" : "Supprimer", delFg: s.artDel === x.id ? "#FF453A" : "#8E8E93" })),
+          artViewOn: !!cur, artViewImg: cur ? "url(" + cur.src + ")" : "none", artViewPrice: cur ? (cur.price ? cur.price + " ¥" : "Prix non renseigné") : "",
+          artViewClose: () => this.setState({ artView: null })
+        };
+      })(),
       isNewSup: t === "newsup",
       orderDraftOn: orderDraftOn && t !== "nouvelle", orderDraftHere: orderDraftOn,
       orderDraftInfo: draftNames, orderDraftSup: pickSup.key ? pickSup.name : "Fournisseur à choisir",
