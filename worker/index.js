@@ -411,7 +411,11 @@ async function api(req, env, url) {
   if (pm && method === "GET") {
     const row = await db.prepare("SELECT type, data FROM photos WHERE id = ?").bind(pm[1]).first();
     if (!row) return new Response("Photo introuvable", { status: 404 });
-    return new Response(row.data, { headers: { "content-type": row.type, "cache-control": "private, max-age=31536000, immutable" } });
+    // D1 peut rendre un BLOB sous forme de tableau de nombres : on le remet toujours en octets.
+    const d = row.data;
+    const bytes = d instanceof ArrayBuffer ? new Uint8Array(d) : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : Array.isArray(d) ? Uint8Array.from(d) : typeof d === "string" ? Uint8Array.from(atob(d), (c) => c.charCodeAt(0)) : new Uint8Array(0);
+    if (!bytes.length) return new Response("Photo vide", { status: 404 });
+    return new Response(bytes, { headers: { "content-type": row.type, "content-length": String(bytes.length), "cache-control": "private, max-age=31536000, immutable" } });
   }
 
   return json({ error: "Introuvable." }, 404);

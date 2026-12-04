@@ -1,12 +1,13 @@
 // App « Commandes » : marche sans réseau + rappels sur l'iPhone.
-const CACHE = "commandes-v1";
+const CACHE = "commandes-v2";
+const PHOTOS = "photos-v2";
 const SHELL = ["/", "/index.html", "/manifest.json", "/icon-180.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== "photos").map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== PHOTOS).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener("fetch", (e) => {
@@ -16,11 +17,12 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin) return;
   // Photos : toujours les mêmes pour une même adresse → gardées dans le téléphone.
   if (url.pathname.startsWith("/api/photo/")) {
-    e.respondWith(caches.open("photos").then(async (c) => {
+    e.respondWith(caches.open(PHOTOS).then(async (c) => {
       const hit = await c.match(req);
       if (hit) return hit;
       const r = await fetch(req);
-      if (r.ok) c.put(req, r.clone());
+      const t = r.headers.get("content-type") || "";
+      if (r.ok && t.startsWith("image/")) c.put(req, r.clone());
       return r;
     }));
     return;

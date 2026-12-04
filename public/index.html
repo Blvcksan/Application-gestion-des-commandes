@@ -3385,7 +3385,7 @@ class Component extends DCLogic {
         });
     };
     return {
-      rateSrcColor: RATE_OLD ? "#F5A524" : "#4ADE80", rateEcbOn: !!(RI && RI.ecb && (RI.market || RI.live)), rateEcb: RI && RI.ecb ? "Taux officiel BCE" + (RI.ecbDate ? " du " + RI.ecbDate.split("-").reverse().join("/") : "") + " : 1 € = " + fr(RI.ecb, 4) + " ¥" : "",
+      rateSrcColor: RATE_OLD || !(RI && RI.market) ? "#F5A524" : "#4ADE80", rateEcbOn: !!(RI && RI.ecb && (RI.market || RI.live)), rateEcb: RI && RI.ecb ? "Taux officiel BCE" + (RI.ecbDate ? " du " + RI.ecbDate.split("-").reverse().join("/") : "") + " : 1 € = " + fr(RI.ecb, 4) + " ¥" : "",
       rateSrc: RATE_SRC, rateEurCny: fr(RATE, 4), rateCnyEur: fr(1 / RATE, 4), rate100: fr(100 / RATE, 2),
       ...(() => {
         const L = s.prayLoc && typeof s.prayLoc.lat === "number" ? s.prayLoc : { lat: 23.13, lng: 113.26, name: "Canton (par défaut)" };
