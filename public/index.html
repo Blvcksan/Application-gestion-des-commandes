@@ -2104,6 +2104,7 @@ class Component extends DCLogic {
       if (this.state.seeded !== "lux") Object.assign(this.state, this.seedPatch(this.state), { seeded: "lux" });
       this.state.supPhoto = this.testShopPhotos(this.state);
       { const fx = this.cnyFix(this.state); if (fx) Object.assign(this.state, fx); }
+      { const fw = this.freshWipe(this.state); if (fw) Object.assign(this.state, fw); }
       if (!this.state.moreSC) {
         const gone = Object.assign({}, this.state.supGone || {}, this.state.cargoGone || {});
         const has = (arr, k) => (arr || []).some((x) => x.key === k);
@@ -2450,8 +2451,8 @@ class Component extends DCLogic {
       if (r.status === 401) { this.syncOn = false; this.setState({ auth: "login" }); return; }
       const j = await r.json();
       if (!j.data || this.syncDirty()) { await this.syncPush(true); this.fidOffer(); this.recCount(); return; }
-      if (j.version !== this.syncVer()) this.syncApply(j.data, j.version);
-      this.setState({ syncStatus: "ok" });
+      if (j.version !== this.syncVer() || j.data.freshV !== 1) this.syncApply(j.data, j.version);
+      else this.setState({ syncStatus: "ok" });
       this.fidOffer();
       this.recCount();
     } catch (e) { this.setState({ syncStatus: "offline" }); }
@@ -2459,12 +2460,14 @@ class Component extends DCLogic {
   syncApply(data, ver) {
     const patch = {};
     this.persistKeys().forEach((k) => { if (k in data) patch[k] = data[k]; });
-    const fx = this.cnyFix(Object.assign({}, this.state, patch));
+    const fx = this.cnyFix(Object.assign({}, this.state, patch, { cnyRates: data.cnyRates }));
     if (fx) Object.assign(patch, fx);
-    this.applying = !fx;
+    const fw = this.freshWipe(Object.assign({}, this.state, patch, { freshV: data.freshV }));
+    if (fw) Object.assign(patch, fw);
+    this.applying = !fx && !fw;
     this.syncVer(ver);
     this.syncMark(false);
-    this.setState(Object.assign(patch, { syncStatus: "ok" }));
+    this.setState(Object.assign(patch, { syncStatus: "ok" }), () => { if (fx || fw) this.syncSoon(); });
   }
   syncSoon() {
     this.syncMark(true);
@@ -2566,13 +2569,22 @@ class Component extends DCLogic {
     this.syncOn = false;
     this.setState({ auth: "login", syncStatus: "" });
   }
+  freshWipe(st) {
+    if (!st || st.freshV === 1) return null;
+    const keep = { seeded: "lux", moreSC: true, capExtra: true, cnyRates: true, prayLoc: st.prayLoc || null, nextOrderId: st.nextOrderId, nextItemId: st.nextItemId };
+    const patch = {};
+    this.persistKeys().forEach((k) => { if (k !== "freshV") patch[k] = JSON.parse(JSON.stringify(this.initial[k] === undefined ? null : this.initial[k])); });
+    Object.keys(keep).forEach((k) => { if (keep[k] !== undefined) patch[k] = keep[k]; });
+    patch.supPhoto = {}; patch.freshV = 1;
+    return patch;
+  }
   cnyFix(st) {
     if (!st || st.cnyRates || !Array.isArray(st.cargos)) return null;
     const T = { test_cgx: "56,00", test_paris: "57,00", test_eurl: "55,00", test_dragon: "58,00", test_atlas: "59,00", test_rapide: "54,00" };
     return { cnyRates: true, cargos: st.cargos.map((c) => (T[c.key] && parseFloat(String(c.rate || "0").replace(",", ".")) < 15 ? Object.assign({}, c, { rate: T[c.key] }) : c)) };
   }
   persistKeys() {
-    return ["capExtra", "moreSC", "seeded", "notes", "notesSaved", "supGone", "cargoGone", "trashSups", "trashCargos", "orders", "sups", "cargos", "supPhoto", "log", "nextOrderId", "nextItemId", "supForm", "cargoForm", "lines", "newSup", "npMethod", "npAmount", "npExtra", "npProofs", "galPhotos", "trashPhotos", "todos", "noteTitle", "prayLoc", "cnyRates"];
+    return ["capExtra", "moreSC", "seeded", "notes", "notesSaved", "supGone", "cargoGone", "trashSups", "trashCargos", "orders", "sups", "cargos", "supPhoto", "log", "nextOrderId", "nextItemId", "supForm", "cargoForm", "lines", "newSup", "npMethod", "npAmount", "npExtra", "npProofs", "galPhotos", "trashPhotos", "todos", "noteTitle", "prayLoc", "cnyRates", "freshV"];
   }
   componentDidUpdate() {
     const light = this.state.theme === "light" || (this.state.theme === "auto" && this.state.sysLight);
