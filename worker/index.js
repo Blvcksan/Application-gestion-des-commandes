@@ -304,6 +304,19 @@ async function api(req, env, url) {
     return json({ rate: R, prayer: P });
   }
 
+  {
+    const pmg = path.match(/^\/api\/photo\/([a-f0-9]{64})$/);
+    if (pmg && method === "GET") { const pm = pmg;
+    const row = await db.prepare("SELECT type, data FROM photos WHERE id = ?").bind(pm[1]).first();
+    if (!row) return new Response("Photo introuvable", { status: 404 });
+    // D1 peut rendre un BLOB sous forme de tableau de nombres : on le remet toujours en octets.
+    const d = row.data;
+    const bytes = d instanceof ArrayBuffer ? new Uint8Array(d) : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : Array.isArray(d) ? Uint8Array.from(d) : typeof d === "string" ? Uint8Array.from(atob(d), (c) => c.charCodeAt(0)) : new Uint8Array(0);
+    if (!bytes.length) return new Response("Photo vide", { status: 404 });
+    return new Response(bytes, { headers: { "content-type": row.type, "content-length": String(bytes.length), "cache-control": "private, no-cache" } });
+    }
+  }
+
   if (path === "/api/selftest" && method === "GET") {
     // Vérifie qu'une photo écrite dans la base revient à l'identique (sans toucher aux vraies données).
     const bytes = new Uint8Array(256); for (let i = 0; i < 256; i++) bytes[i] = i;
@@ -315,8 +328,14 @@ async function api(req, env, url) {
     const kind = d instanceof ArrayBuffer ? "ArrayBuffer" : ArrayBuffer.isView(d) ? "TypedArray" : Array.isArray(d) ? "Array" : typeof d;
     const back = d instanceof ArrayBuffer ? new Uint8Array(d) : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : Array.isArray(d) ? Uint8Array.from(d) : new Uint8Array(0);
     let same = back.length === 256; for (let i = 0; same && i < 256; i++) same = back[i] === i;
+    const hid = "f".repeat(64);
+    await db.prepare("INSERT OR REPLACE INTO photos (id, type, bytes, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(hid, "image/jpeg", 256, bytes.buffer, Date.now()).run();
+    const hr = await api(new Request(url.origin + "/api/photo/" + hid + "?r=3"), env, new URL(url.origin + "/api/photo/" + hid + "?r=3"));
+    const hb = new Uint8Array(await hr.arrayBuffer());
+    await db.prepare("DELETE FROM photos WHERE id = ?").bind(hid).run();
+    let httpOk = hr.status === 200 && hb.length === 256; for (let i = 0; httpOk && i < 256; i++) httpOk = hb[i] === i;
     const n = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS b FROM photos").first();
-    return json({ blobKind: kind, roundTripOk: same, photos: n ? n.n : 0, photoBytes: n ? n.b : 0 });
+    return json({ blobKind: kind, roundTripOk: same, httpOk, httpType: hr.headers.get("content-type"), httpCache: hr.headers.get("cache-control"), photos: n ? n.n : 0, photoBytes: n ? n.b : 0 });
   }
 
   if (path === "/api/push/last" && method === "GET") {
@@ -422,15 +441,6 @@ async function api(req, env, url) {
     if (hex(await crypto.subtle.digest("SHA-256", buf)) !== pm[1]) return json({ error: "Photo abîmée pendant l'envoi." }, 400);
     await db.prepare("INSERT OR IGNORE INTO photos (id, type, bytes, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(pm[1], type, buf.byteLength, buf, Date.now()).run();
     return json({ ok: true, url: "/api/photo/" + pm[1] });
-  }
-  if (pm && method === "GET") {
-    const row = await db.prepare("SELECT type, data FROM photos WHERE id = ?").bind(pm[1]).first();
-    if (!row) return new Response("Photo introuvable", { status: 404 });
-    // D1 peut rendre un BLOB sous forme de tableau de nombres : on le remet toujours en octets.
-    const d = row.data;
-    const bytes = d instanceof ArrayBuffer ? new Uint8Array(d) : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : Array.isArray(d) ? Uint8Array.from(d) : typeof d === "string" ? Uint8Array.from(atob(d), (c) => c.charCodeAt(0)) : new Uint8Array(0);
-    if (!bytes.length) return new Response("Photo vide", { status: 404 });
-    return new Response(bytes, { headers: { "content-type": row.type, "content-length": String(bytes.length), "cache-control": "private, max-age=31536000, immutable" } });
   }
 
   return json({ error: "Introuvable." }, 404);

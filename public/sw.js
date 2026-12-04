@@ -1,6 +1,6 @@
 // App « Commandes » : marche sans réseau + rappels sur l'iPhone.
-const CACHE = "commandes-v2";
-const PHOTOS = "photos-v2";
+const CACHE = "commandes-v3";
+const PHOTOS = "photos-v3";
 const SHELL = ["/", "/index.html", "/manifest.json", "/icon-180.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -20,7 +20,7 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(caches.open(PHOTOS).then(async (c) => {
       const hit = await c.match(req);
       if (hit) return hit;
-      const r = await fetch(req);
+      const r = await fetch(req.url, { cache: "reload", credentials: "same-origin" });
       const t = r.headers.get("content-type") || "";
       if (r.ok && t.startsWith("image/")) c.put(req, r.clone());
       return r;
