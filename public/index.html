@@ -182,6 +182,22 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </div>
 </sc-for>
 </div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; border-top: 1px solid #2F2650; padding-top: 12px">
+<span style="font-size: 15px; font-weight: 800; color: #F5F5F5">Direction de la Mecque</span>
+<div aria-hidden="true" style="position: relative; width: 168px; height: 168px; border-radius: 999px; background: #120F1C; border: 2px solid {{qRing}}">
+<div style="position: absolute; inset: 0; transform: rotate({{qDial}}); transition: transform .15s linear">
+<span style="position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font-size: 13px; font-weight: 800; color: #FF453A">N</span>
+<span style="position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #8E8E93">S</span>
+<span style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: #8E8E93">O</span>
+<span style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: #8E8E93">E</span>
+<div style="position: absolute; inset: 0; transform: rotate({{qBearingDeg}})"><div style="position: absolute; left: 50%; top: 14px; width: 6px; height: 70px; margin-left: -3px; border-radius: 3px; background: {{qRing}}"></div><span style="position: absolute; left: 50%; top: -4px; transform: translateX(-50%); font-size: 22px">🕋</span></div>
+</div>
+<span style="position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 999px; background: #F5F5F5"></span>
+</div>
+<span style="font-size: 14px; font-weight: 700; color: {{qRing}}; text-align: center">{{qText}}</span>
+<sc-if value="{{qCanStart}}" hint-placeholder-val="{{ true }}"><button onClick="{{qStart}}" style="border-radius: 12px; border: 0; background: #C4A7FF; color: #1A1033; font-size: 14px; font-weight: 800; padding: 10px 16px; min-height: 44px">Activer la boussole</button></sc-if>
+<span style="font-size: 11px; color: #8E8E93; text-align: center; line-height: 1.4">{{qHelp}}</span>
+</div>
 <button onClick="{{prayUseLoc}}" style="border-radius: 12px; border: 1px solid #3A2F52; background: #1F1A2B; color: #C4A7FF; font-size: 14px; font-weight: 700; padding: 12px; min-height: 46px">{{prayLocLabel}}</button>
 <span style="font-size: 11px; line-height: 1.4; color: #8E8E93; text-align: center"><span style="color: {{praySrcColor}}">{{praySrc}}</span></span>
 </div>
@@ -2087,8 +2103,8 @@ class Component extends DCLogic {
     if (this.infoT) return;
     this.server = true;
     this.infoFetch();
-    this.infoT = setInterval(() => { if (document.visibilityState === "visible") this.infoFetch(); }, 30 * 60e3);
-    this.onVisInfo = () => { if (document.visibilityState === "visible" && (!this.state.info || Date.now() - (this.state.info.got || 0) > 30 * 60e3)) this.infoFetch(); };
+    this.infoT = setInterval(() => { if (document.visibilityState === "visible") this.infoFetch(); }, 5 * 60e3);
+    this.onVisInfo = () => { if (document.visibilityState === "visible" && (!this.state.info || Date.now() - (this.state.info.got || 0) > 5 * 60e3)) this.infoFetch(); };
     document.addEventListener("visibilitychange", this.onVisInfo);
   }
   swInit() {
@@ -2352,6 +2368,7 @@ class Component extends DCLogic {
     return ["capExtra", "moreSC", "seeded", "notes", "notesSaved", "supGone", "cargoGone", "trashSups", "trashCargos", "orders", "sups", "cargos", "supPhoto", "log", "nextOrderId", "nextItemId", "supForm", "cargoForm", "lines", "newSup", "npMethod", "npAmount", "npExtra", "npProofs", "galPhotos", "trashPhotos", "todos", "noteTitle", "prayLoc", "cnyRates", "freshV", "supItems", "photoV"];
   }
   componentDidUpdate() {
+    if (!this.state.prayOpen && this.qHandler) { this.qStop(); if (this.state.qOn || this.state.qHead !== null) this.setState({ qOn: false, qHead: null }); }
     const light = this.state.theme === "light" || (this.state.theme === "auto" && this.state.sysLight);
     if (this.lastLight !== light) { this.lastLight = light; try { document.documentElement.style.background = document.body.style.background = light ? "#D1D1D1" : "#2E2E2E"; } catch (e) {} }
     this.syncCam();
@@ -2697,6 +2714,33 @@ class Component extends DCLogic {
   updateOrder(id, patch) {
     this.setState({ orders: this.state.orders.map((o) => (o.id === id ? Object.assign({}, o, patch) : o)) });
   }
+  qStart() {
+    const attach = () => {
+      if (this.qHandler) return;
+      this.qHandler = (e) => {
+        let h = null;
+        if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+        else if (e.absolute && typeof e.alpha === "number") h = (360 - e.alpha) % 360;
+        if (h === null) return;
+        const prev = this.state.qHead;
+        if (prev === null || prev === undefined || Math.abs(((h - prev + 540) % 360) - 180) > 1.5) this.setState({ qHead: h });
+      };
+      window.addEventListener("deviceorientation", this.qHandler, true);
+      window.addEventListener("deviceorientationabsolute", this.qHandler, true);
+      this.setState({ qOn: true, qErr: "" });
+    };
+    try {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        DeviceOrientationEvent.requestPermission().then((r) => { if (r === "granted") attach(); else this.setState({ qErr: "Autorisation refusée : la flèche reste fixe (nord en haut)." }); }).catch(() => this.setState({ qErr: "Boussole indisponible ici." }));
+      } else if (typeof window !== "undefined" && "ondeviceorientation" in window) attach();
+      else this.setState({ qErr: "Boussole indisponible sur cet appareil." });
+    } catch (e) { this.setState({ qErr: "Boussole indisponible ici." }); }
+  }
+  qStop() {
+    if (!this.qHandler) return;
+    try { window.removeEventListener("deviceorientation", this.qHandler, true); window.removeEventListener("deviceorientationabsolute", this.qHandler, true); } catch (e) {}
+    this.qHandler = null;
+  }
   oldVals() {
     const s = this.state;
     const t = s.tab;
@@ -2705,7 +2749,7 @@ class Component extends DCLogic {
     const RATE = (RI && (RI.market || RI.live || RI.ecb)) || 7.2691;
     const hm = (t) => { const d = new Date(t); return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0"); };
     const RATE_OLD = !RI || !RI.at || Date.now() - RI.at > 3 * 3600e3;
-    const RATE_SRC = !RI || !(RI.market || RI.live || RI.ecb) ? "Taux non vérifié (pas encore de connexion)" : (RI.market ? "Cours en direct · " + hm(RI.marketAt || RI.checkedAt) : RI.live ? "Taux du jour (secours) · vérifié à " + hm(RI.checkedAt || RI.at) : "BCE · " + (RI.ecbDate || "")) + (RATE_OLD ? " · pas à jour" : "");
+    const RATE_SRC = !RI || !(RI.market || RI.live || RI.ecb) ? "Taux non vérifié (pas encore de connexion)" : (RI.market ? "Taux en direct" + (RI.marketSrc ? " (" + RI.marketSrc + ")" : "") + " · " + hm(RI.checkedAt || RI.marketAt) : RI.live ? "Taux du jour (secours) · vérifié à " + hm(RI.checkedAt || RI.at) : "BCE · " + (RI.ecbDate || "")) + (RATE_OLD ? " · pas à jour" : "");
     const fr = (n, d) => n.toFixed(d).replace(".", ",");
     const eurTxt = (n) => "≈ " + (n / RATE).toFixed(2).replace(".", ",") + " €";
     const months = ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"];
@@ -4148,6 +4192,20 @@ class Component extends DCLogic {
       setNewPickup: (e) => { V.setNewPickup(e); this.setState({ npErr: "" }); },
       calBackLabel: s.calFrom === "commandes" ? "Commandes" : (secLabels[s.secFrom] || "Plus"),
       backFromCalendar: () => this.setState({ tab: s.calFrom === "commandes" ? "commandes" : (s.secFrom === "accueil" ? "accueil" : "plus") }),
+      ...(() => {
+        const L = s.prayLoc && typeof s.prayLoc.lat === "number" ? s.prayLoc : { lat: 23.13, lng: 113.26 };
+        const r = Math.PI / 180, f1 = L.lat * r, f2 = 21.4225 * r, dl = (39.8262 - L.lng) * r;
+        const brg = (Math.atan2(Math.sin(dl) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl)) / r + 360) % 360;
+        const dirs = ["nord", "nord-nord-est", "nord-est", "est-nord-est", "est", "est-sud-est", "sud-est", "sud-sud-est", "sud", "sud-sud-ouest", "sud-ouest", "ouest-sud-ouest", "ouest", "ouest-nord-ouest", "nord-ouest", "nord-nord-ouest"];
+        const dname = dirs[Math.round(brg / 22.5) % 16];
+        const H = typeof s.qHead === "number" ? s.qHead : null;
+        const diff = H === null ? null : Math.abs(((brg - H + 540) % 360) - 180);
+        const aligned = diff !== null && diff <= 5;
+        return { qBearingDeg: brg.toFixed(1) + "deg", qDial: (H === null ? 0 : -H).toFixed(1) + "deg", qRing: aligned ? "#4ADE80" : "#C4A7FF",
+          qText: aligned ? "Tu es face à la Mecque ✓" : H === null ? "La Mecque : " + Math.round(brg) + "° (" + dname + ")" : "Tourne-toi " + (((brg - H + 360) % 360) < 180 ? "vers la droite" : "vers la gauche") + " · " + Math.round(diff) + "°",
+          qCanStart: !s.qOn, qStart: () => this.qStart(),
+          qHelp: s.qErr ? s.qErr : s.qOn ? "Tiens l'iPhone à plat, loin des objets en métal." : "Sans boussole : le nord est en haut. Touche « Activer la boussole » pour que la flèche suive ton téléphone." };
+      })(),
       plusRows: plusRows
     });
   }
