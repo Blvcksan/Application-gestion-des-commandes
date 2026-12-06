@@ -2006,6 +2006,7 @@ class Component extends DCLogic {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
         pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
         authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
+        hints: ["client-device"],
         timeout: 60000
       } });
       if (!cred) throw new Error("none");
@@ -2026,8 +2027,9 @@ class Component extends DCLogic {
       const a = await navigator.credentials.get({ publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
         rpId: location.hostname,
-        allowCredentials: [{ type: "public-key", id: this.unb64u(id) }],
+        allowCredentials: [{ type: "public-key", id: this.unb64u(id), transports: ["internal"] }],
         userVerification: "required",
+        hints: ["client-device"],
         timeout: 60000
       } });
       if (a) this.setState({ locked: false, lockMsg: "", lockPw: false, authPw: "" });
