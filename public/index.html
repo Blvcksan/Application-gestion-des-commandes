@@ -2874,6 +2874,10 @@ class Component extends DCLogic {
       const md = typeof navigator !== "undefined" && navigator.mediaDevices;
       if (!md || !md.getUserMedia) return true;
       if (window.self !== window.top) return true;
+      // Sur iPhone, l'appareil photo intégré à l'app redemande l'autorisation à chaque ouverture (règle d'Apple).
+      // On ouvre donc directement l'appareil photo de l'iPhone : aucune question, jamais.
+      const ua = navigator.userAgent || "";
+      if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return true;
       return false;
     } catch (e) { return true; }
   }
@@ -2929,11 +2933,13 @@ class Component extends DCLogic {
         im.onload = () => {
           let d = "";
           try {
-            const r = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+            const t = this.state.photoSheet;
+            const hq = typeof t === "string" && (t === "np:chat" || t === "np:bon" || t === "np:autre");
+            const r = Math.min(1, (hq ? 1600 : 900) / Math.max(im.naturalWidth, im.naturalHeight));
             const cv = document.createElement("canvas");
             cv.width = Math.round(im.naturalWidth * r); cv.height = Math.round(im.naturalHeight * r);
             cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-            d = cv.toDataURL("image/jpeg", 0.72);
+            d = cv.toDataURL("image/jpeg", hq ? 0.88 : 0.72);
           } catch (e) { d = ""; }
           try { URL.revokeObjectURL(url); } catch (e) {}
           res(d);
