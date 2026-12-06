@@ -1,0 +1,21 @@
+{
+  // App de TEST : on essaie les mises à jour ici avant les vraies apps.
+  "name": "commandes-test",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "commandes-test",
+      "database_id": "e8e7a04e-31a8-490e-a145-8fa85c942f8b"
+    }
+  ],
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "observability": { "enabled": true }
+}
