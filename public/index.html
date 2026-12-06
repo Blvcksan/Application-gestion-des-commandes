@@ -172,7 +172,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <sc-if value="{{prayOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 44; background: rgba(0, 0, 0, 0.55); display: flex; align-items: flex-start; justify-content: center; padding: max(52px, calc(env(safe-area-inset-top) + 44px)) 16px 0">
 <button onClick="{{prayToggle}}" aria-label="Fermer les horaires de prière" style="position: absolute; inset: 0; border: 0; background: transparent; padding: 0"></button>
-<div role="dialog" aria-label="Horaires de prière" style="position: relative; width: 100%; max-width: 340px; background: #171717; border: 1px solid #3A2F52; border-radius: 22px; padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 10px; animation: gcup .25s ease-out both">
+<div role="dialog" aria-label="Horaires de prière" style="position: relative; width: 100%; max-width: 340px; max-height: calc(100dvh - max(70px, calc(env(safe-area-inset-top) + 60px)) - 30px); overflow-y: auto; box-sizing: border-box; background: #171717; border: 1px solid #3A2F52; border-radius: 22px; padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 10px; animation: gcup .25s ease-out both">
 <div style="display: flex; align-items: center; gap: 10px; color: #C4A7FF"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8 21h16v8H8z M10.4 29v-3.2a1 1 0 0 1 2 0V29z M15 29v-3.2a1 1 0 0 1 2 0V29z M19.6 29v-3.2a1 1 0 0 1 2 0V29z"></path><path d="M9.5 20.4C9.5 16.2 12.6 14.4 16 11.4c3.4 3 6.5 4.8 6.5 9z"></path><rect x="15.5" y="8.6" width="1" height="3.2" rx="0.5"></rect><path fill-rule="evenodd" d="M16 3.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 1 0 0-4.8z M17.1 3.9a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8z"></path><path d="M3.2 29V12.2h3.6V29z M2.6 15.2h4.8v1.1H2.6z M5 7.4l2 4.4H3z"></path><path d="M25.2 29V12.2h3.6V29z M24.6 15.2h4.8v1.1h-4.8z M27 7.4l2 4.4h-4z"></path></svg><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 17px; font-weight: 800; color: #F5F5F5">Prières du jour</span><span style="font-size: 12px; color: #A3A3A3">{{prayPlace}}</span></div></div>
 <div style="display: flex; flex-direction: column">
 <sc-for list="{{prayList}}" as="pr" hint-placeholder-count="5">
@@ -183,20 +183,29 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </sc-for>
 </div>
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; border-top: 1px solid #2F2650; padding-top: 12px">
+<sc-if value="{{qNotFound}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{qFind}}" style="width: 100%; border-radius: 14px; border: 0; background: #C4A7FF; color: #1A1033; font-size: 16px; font-weight: 800; padding: 12px 16px; min-height: 52px">🧭 Trouver la direction de la Mecque</button>
+<span style="font-size: 12px; color: #8E8E93; text-align: center; line-height: 1.4">Utilise ta position exacte et la boussole de l'iPhone. Les heures de prière sont aussi recalculées pour l'endroit où tu es.</span>
+</sc-if>
+<sc-if value="{{qBusy}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 700; color: #C4A7FF">{{qBusyText}}</span></sc-if>
+<sc-if value="{{qFound}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 15px; font-weight: 800; color: #F5F5F5">Direction de la Mecque</span>
-<div aria-hidden="true" style="position: relative; width: 168px; height: 168px; border-radius: 999px; background: #120F1C; border: 2px solid {{qRing}}">
-<div style="position: absolute; inset: 0; transform: rotate({{qDial}}); transition: transform .15s linear">
+<div aria-hidden="true" style="position: relative; width: 176px; height: 176px; border-radius: 999px; background: #120F1C; border: 3px solid {{qRing}}">
+<div style="position: absolute; inset: 0; transform: rotate({{qDial}}); transition: transform .12s linear">
 <span style="position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font-size: 13px; font-weight: 800; color: #FF453A">N</span>
 <span style="position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #8E8E93">S</span>
 <span style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: #8E8E93">O</span>
 <span style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: #8E8E93">E</span>
-<div style="position: absolute; inset: 0; transform: rotate({{qBearingDeg}})"><div style="position: absolute; left: 50%; top: 14px; width: 6px; height: 70px; margin-left: -3px; border-radius: 3px; background: {{qRing}}"></div><span style="position: absolute; left: 50%; top: -4px; transform: translateX(-50%); font-size: 22px">🕋</span></div>
+<div style="position: absolute; inset: 0; transform: rotate({{qBearingDeg}})"><div style="position: absolute; left: 50%; top: 16px; width: 6px; height: 72px; margin-left: -3px; border-radius: 3px; background: {{qRing}}"></div><span style="position: absolute; left: 50%; top: -4px; transform: translateX(-50%); font-size: 22px">🕋</span></div>
 </div>
+<span style="position: absolute; left: 50%; top: -9px; width: 0; height: 0; margin-left: -7px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 12px solid #F5F5F5"></span>
 <span style="position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 999px; background: #F5F5F5"></span>
 </div>
-<span style="font-size: 14px; font-weight: 700; color: {{qRing}}; text-align: center">{{qText}}</span>
-<sc-if value="{{qCanStart}}" hint-placeholder-val="{{ true }}"><button onClick="{{qStart}}" style="border-radius: 12px; border: 0; background: #C4A7FF; color: #1A1033; font-size: 14px; font-weight: 800; padding: 10px 16px; min-height: 44px">Activer la boussole</button></sc-if>
-<span style="font-size: 11px; color: #8E8E93; text-align: center; line-height: 1.4">{{qHelp}}</span>
+<span style="font-size: 16px; font-weight: 800; color: {{qRing}}; text-align: center">{{qText}}</span>
+<span style="font-size: 13px; color: #D4D4D4; text-align: center">{{qDeg}}</span>
+<span style="font-size: 11px; color: #8E8E93; text-align: center; line-height: 1.45">{{qHelp}}</span>
+<button onClick="{{qFind}}" style="border-radius: 12px; border: 1px solid #3A2F52; background: #1F1A2B; color: #C4A7FF; font-size: 14px; font-weight: 700; padding: 10px 16px; min-height: 44px">↻ Recalculer ici</button>
+</sc-if>
 </div>
 <button onClick="{{prayUseLoc}}" style="border-radius: 12px; border: 1px solid #3A2F52; background: #1F1A2B; color: #C4A7FF; font-size: 14px; font-weight: 700; padding: 12px; min-height: 46px">{{prayLocLabel}}</button>
 <span style="font-size: 11px; line-height: 1.4; color: #8E8E93; text-align: center"><span style="color: {{praySrcColor}}">{{praySrc}}</span></span>
@@ -2368,7 +2377,7 @@ class Component extends DCLogic {
     return ["capExtra", "moreSC", "seeded", "notes", "notesSaved", "supGone", "cargoGone", "trashSups", "trashCargos", "orders", "sups", "cargos", "supPhoto", "log", "nextOrderId", "nextItemId", "supForm", "cargoForm", "lines", "newSup", "npMethod", "npAmount", "npExtra", "npProofs", "galPhotos", "trashPhotos", "todos", "noteTitle", "prayLoc", "cnyRates", "freshV", "supItems", "photoV"];
   }
   componentDidUpdate() {
-    if (!this.state.prayOpen && this.qHandler) { this.qStop(); if (this.state.qOn || this.state.qHead !== null) this.setState({ qOn: false, qHead: null }); }
+    if (!this.state.prayOpen && (this.qHandler || this.state.qFound)) { this.qStop(); this.setState({ qOn: false, qHead: null, qFound: false, qBusy: false, qErr: "" }); }
     const light = this.state.theme === "light" || (this.state.theme === "auto" && this.state.sysLight);
     if (this.lastLight !== light) { this.lastLight = light; try { document.documentElement.style.background = document.body.style.background = light ? "#D1D1D1" : "#2E2E2E"; } catch (e) {} }
     this.syncCam();
@@ -2722,8 +2731,9 @@ class Component extends DCLogic {
         if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
         else if (e.absolute && typeof e.alpha === "number") h = (360 - e.alpha) % 360;
         if (h === null) return;
+        const acc = typeof e.webkitCompassAccuracy === "number" ? e.webkitCompassAccuracy : null;
         const prev = this.state.qHead;
-        if (prev === null || prev === undefined || Math.abs(((h - prev + 540) % 360) - 180) > 1.5) this.setState({ qHead: h });
+        if (prev === null || prev === undefined || Math.abs(((h - prev + 540) % 360) - 180) > 0.8 || acc !== this.state.qAcc) this.setState({ qHead: h, qAcc: acc, qAbs: typeof e.webkitCompassHeading === "number" ? "mag" : "true" });
       };
       window.addEventListener("deviceorientation", this.qHandler, true);
       window.addEventListener("deviceorientationabsolute", this.qHandler, true);
@@ -2735,6 +2745,20 @@ class Component extends DCLogic {
       } else if (typeof window !== "undefined" && "ondeviceorientation" in window) attach();
       else this.setState({ qErr: "Boussole indisponible sur cet appareil." });
     } catch (e) { this.setState({ qErr: "Boussole indisponible ici." }); }
+  }
+  qFind() {
+    // Appelé au toucher : on demande d'abord la boussole (Apple exige un toucher), puis la position précise.
+    this.qStop();
+    this.setState({ qBusy: true, qBusyText: "Recherche de ta position exacte…", qErr: "", qHead: null, qAcc: null });
+    this.qStart();
+    try {
+      if (!navigator.geolocation) { this.setState({ qBusy: false, qFound: true, qErr: "Position indisponible : direction calculée depuis la dernière position connue." }); return; }
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const c = pos.coords;
+        const la = Math.round(c.latitude * 100) / 100, lo = Math.round(c.longitude * 100) / 100;
+        this.setState({ qBusy: false, qFound: true, qLoc: { lat: c.latitude, lng: c.longitude, acc: c.accuracy, at: Date.now() }, prayLoc: { lat: la, lng: lo, name: "Ma position (" + la + ", " + lo + ")" } }, () => this.infoFetch());
+      }, () => this.setState({ qBusy: false, qFound: true, qErr: "Position refusée : direction calculée depuis " + ((this.state.prayLoc && this.state.prayLoc.name) || "Canton") + "." }), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    } catch (e) { this.setState({ qBusy: false, qFound: true }); }
   }
   qStop() {
     if (!this.qHandler) return;
@@ -4193,18 +4217,26 @@ class Component extends DCLogic {
       calBackLabel: s.calFrom === "commandes" ? "Commandes" : (secLabels[s.secFrom] || "Plus"),
       backFromCalendar: () => this.setState({ tab: s.calFrom === "commandes" ? "commandes" : (s.secFrom === "accueil" ? "accueil" : "plus") }),
       ...(() => {
-        const L = s.prayLoc && typeof s.prayLoc.lat === "number" ? s.prayLoc : { lat: 23.13, lng: 113.26 };
-        const r = Math.PI / 180, f1 = L.lat * r, f2 = 21.4225 * r, dl = (39.8262 - L.lng) * r;
+        const L = s.qLoc && typeof s.qLoc.lat === "number" ? s.qLoc : s.prayLoc && typeof s.prayLoc.lat === "number" ? s.prayLoc : { lat: 23.13, lng: 113.26 };
+        const r = Math.PI / 180, f1 = L.lat * r, f2 = 21.422487 * r, dl = (39.826206 - L.lng) * r;
         const brg = (Math.atan2(Math.sin(dl) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl)) / r + 360) % 360;
         const dirs = ["nord", "nord-nord-est", "nord-est", "est-nord-est", "est", "est-sud-est", "sud-est", "sud-sud-est", "sud", "sud-sud-ouest", "sud-ouest", "ouest-sud-ouest", "ouest", "ouest-nord-ouest", "nord-ouest", "nord-nord-ouest"];
         const dname = dirs[Math.round(brg / 22.5) % 16];
-        const H = typeof s.qHead === "number" ? s.qHead : null;
+        // Déclinaison magnétique (écart entre nord magnétique et vrai nord), modèle ajusté sur la Chine (≈ ±0,5°)
+        const inChina = L.lat > 17 && L.lat < 54 && L.lng > 95 && L.lng < 135;
+        const decl = inChina ? 25.196 - 0.2371 * L.lat - 0.19938 * L.lng : 0;
+        const rawH = typeof s.qHead === "number" ? s.qHead : null;
+        const H = rawH === null ? null : (s.qAbs === "mag" ? (rawH + decl + 360) % 360 : rawH);
         const diff = H === null ? null : Math.abs(((brg - H + 540) % 360) - 180);
-        const aligned = diff !== null && diff <= 5;
-        return { qBearingDeg: brg.toFixed(1) + "deg", qDial: (H === null ? 0 : -H).toFixed(1) + "deg", qRing: aligned ? "#4ADE80" : "#C4A7FF",
-          qText: aligned ? "Tu es face à la Mecque ✓" : H === null ? "La Mecque : " + Math.round(brg) + "° (" + dname + ")" : "Tourne-toi " + (((brg - H + 360) % 360) < 180 ? "vers la droite" : "vers la gauche") + " · " + Math.round(diff) + "°",
-          qCanStart: !s.qOn, qStart: () => this.qStart(),
-          qHelp: s.qErr ? s.qErr : s.qOn ? "Tiens l'iPhone à plat, loin des objets en métal." : "Sans boussole : le nord est en haut. Touche « Activer la boussole » pour que la flèche suive ton téléphone." };
+        const aligned = diff !== null && diff <= 3;
+        const fr1 = (n) => n.toFixed(1).replace(".", ",");
+        const accTxt = typeof s.qAcc === "number" ? (s.qAcc < 0 || s.qAcc > 15 ? "Boussole peu précise (±" + Math.round(Math.abs(s.qAcc)) + "°) : fais un grand 8 avec l'iPhone pour la calibrer." : "Boussole : ±" + Math.round(s.qAcc) + "°") : "";
+        const posTxt = s.qLoc && typeof s.qLoc.acc === "number" ? "Position à ±" + Math.round(s.qLoc.acc) + " m" : ((s.prayLoc && s.prayLoc.name) || "Canton (par défaut)");
+        return { qBearingDeg: brg.toFixed(2) + "deg", qDial: (H === null ? 0 : -H).toFixed(2) + "deg", qRing: aligned ? "#4ADE80" : "#C4A7FF",
+          qText: aligned ? "Tu es face à la Mecque ✓" : H === null ? "La Mecque : " + dname : "Tourne-toi " + (((brg - H + 360) % 360) < 180 ? "vers la droite" : "vers la gauche") + " de " + Math.round(diff) + "°",
+          qDeg: fr1(brg) + "° par rapport au vrai nord",
+          qFound: !!s.qFound, qNotFound: !s.qFound && !s.qBusy, qBusy: !!s.qBusy, qBusyText: s.qBusyText || "", qFind: () => this.qFind(),
+          qHelp: [s.qErr, posTxt, H === null ? (s.qOn ? "Bouge un peu l'iPhone pour réveiller la boussole." : "Boussole non activée : le nord est en haut.") : accTxt, inChina && s.qAbs === "mag" ? "Correction nord magnétique : " + fr1(decl) + "°" : "", "Tiens l'iPhone à plat, loin du métal et des aimants."].filter(Boolean).join(" · ") };
       })(),
       plusRows: plusRows
     });
