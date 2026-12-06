@@ -2454,26 +2454,66 @@ class Component extends DCLogic {
     this.swDone = true;
     navigator.serviceWorker.register("/sw.js").then(() => this.pushCheck()).catch(() => {});
   }
+  pushLS(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) { return null; } }
+  async pushSubscribeSilent(reg) {
+    if (!this.pushKey) { const k = await (await fetch("/api/push/key", { credentials: "same-origin", cache: "no-store" })).json(); this.pushKey = k.key; this.setState({ pushSet: k.settings }); }
+    const ns = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.unb64u(this.pushKey) });
+    const r = await fetch("/api/push/subscribe", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: ns.endpoint }) });
+    if (!r.ok) throw new Error("serveur");
+    this.pushLS("gc_push_ok", "1");
+    this.setState({ pushState: "on", pushAsk: false });
+  }
+  pushRetryOnTap(reg) {
+    // iOS demande parfois un toucher pour se réabonner : on le fait au prochain toucher, sans rien afficher.
+    if (this.pushTapWait) return;
+    this.pushTapWait = true;
+    const go = () => {
+      document.removeEventListener("pointerup", go, true); document.removeEventListener("touchend", go, true);
+      this.pushTapWait = false;
+      this.pushSubscribeSilent(reg).catch(() => {});
+    };
+    document.addEventListener("pointerup", go, true); document.addEventListener("touchend", go, true);
+  }
   async pushCheck() {
     const standalone = (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
     const can = "PushManager" in window && "Notification" in window && "serviceWorker" in navigator;
     if (!can) { this.setState({ pushState: /iPhone|iPad/.test(navigator.userAgent) && !standalone ? "install" : "unsupported" }); return; }
+    if (!this.pushVisHook) {
+      this.pushVisHook = true;
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") this.pushCheck(); });
+    }
     try {
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.getSubscription();
       const k = await (await fetch("/api/push/key", { credentials: "same-origin", cache: "no-store" })).json();
       this.pushKey = k.key;
-      this.setState({ pushState: sub ? "on" : "off", pushSet: k.settings });
-      if (sub) { fetch("/api/push/subscribe", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {}); return; }
-      if (Notification.permission === "granted") {
-        try {
-          const ns = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.unb64u(this.pushKey) });
-          const r = await fetch("/api/push/subscribe", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: ns.endpoint }) });
-          if (r.ok) { this.setState({ pushState: "on" }); return; }
-        } catch (e) {}
+      this.setState({ pushSet: k.settings });
+      if (sub) {
+        this.pushLS("gc_push_ok", "1");
+        this.setState({ pushState: "on", pushAsk: false });
+        fetch("/api/push/subscribe", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {});
+        return;
       }
-      if (Notification.permission !== "denied") this.setState({ pushAsk: true });
-    } catch (e) { this.setState({ pushState: "off" }); }
+      const perm = Notification.permission;
+      if (this.pushLS("gc_push_off") === "1") { this.setState({ pushState: "off", pushAsk: false }); return; }
+      if (perm === "denied") { this.setState({ pushState: "off", pushAsk: false }); return; }
+      // Déjà autorisé une fois (ou déjà activé sur ce téléphone) : on ne redemande JAMAIS, on se réabonne en silence.
+      if (perm === "granted" || this.pushLS("gc_push_ok") === "1") {
+        this.setState({ pushAsk: false });
+        if (perm === "granted") {
+          try { await this.pushSubscribeSilent(reg); return; } catch (e) {}
+          this.setState({ pushState: "on" });
+          this.pushRetryOnTap(reg);
+        } else {
+          this.setState({ pushState: "off" });
+        }
+        return;
+      }
+      this.setState({ pushState: "off" });
+      // Jamais autorisé : on propose, sauf si « Plus tard » a été touché il y a moins de 7 jours.
+      const later = Number(this.pushLS("gc_push_later") || 0);
+      if (Date.now() - later > 7 * 864e5) this.setState({ pushAsk: true });
+    } catch (e) { this.setState({ pushState: this.pushLS("gc_push_ok") === "1" ? "on" : "off" }); }
   }
   async pushEnable() {
     try {
@@ -2484,11 +2524,13 @@ class Component extends DCLogic {
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.unb64u(this.pushKey) });
       const r = await fetch("/api/push/subscribe", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
       if (!r.ok) throw new Error("serveur");
+      this.pushLS("gc_push_ok", "1"); this.pushLS("gc_push_off", null);
       this.setState({ pushState: "on", pushAsk: false, pushMsg: "Rappels activés ✓ Touche « Essai » pour vérifier." });
     } catch (e) { this.setState({ pushMsg: "Impossible d'activer les rappels (" + String((e && e.message) || e) + ")." }); }
   }
   async pushDisable() {
     try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { await fetch("/api/push/unsubscribe", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); } } catch (e) {}
+    this.pushLS("gc_push_ok", null); this.pushLS("gc_push_off", "1");
     this.setState({ pushState: "off", pushMsg: "Rappels désactivés sur cet appareil." });
   }
   async pushTest() {
@@ -2832,6 +2874,10 @@ class Component extends DCLogic {
       const md = typeof navigator !== "undefined" && navigator.mediaDevices;
       if (!md || !md.getUserMedia) return true;
       if (window.self !== window.top) return true;
+      // Sur iPhone, l'appareil photo intégré à l'app redemande l'autorisation à chaque ouverture (règle d'Apple).
+      // On ouvre donc directement l'appareil photo de l'iPhone : aucune question, jamais.
+      const ua = navigator.userAgent || "";
+      if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return true;
       return false;
     } catch (e) { return true; }
   }
@@ -2887,11 +2933,13 @@ class Component extends DCLogic {
         im.onload = () => {
           let d = "";
           try {
-            const r = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+            const t = this.state.photoSheet;
+            const hq = typeof t === "string" && (t === "np:chat" || t === "np:bon" || t === "np:autre");
+            const r = Math.min(1, (hq ? 1600 : 900) / Math.max(im.naturalWidth, im.naturalHeight));
             const cv = document.createElement("canvas");
             cv.width = Math.round(im.naturalWidth * r); cv.height = Math.round(im.naturalHeight * r);
             cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-            d = cv.toDataURL("image/jpeg", 0.72);
+            d = cv.toDataURL("image/jpeg", hq ? 0.88 : 0.72);
           } catch (e) { d = ""; }
           try { URL.revokeObjectURL(url); } catch (e) {}
           res(d);
@@ -4165,7 +4213,7 @@ class Component extends DCLogic {
       authGo: (e) => { if (e && e.preventDefault) e.preventDefault(); this.authSubmit(); },
       syncShown: !!s.syncStatus,
       pushAskOn: !!s.pushAsk && s.pushState !== "on" && !s.fidAsk && !s.locked && !s.auth && !(s.recCodes && s.recCodes.length),
-      pushAskYes: () => { this.setState({ pushAsk: false }); this.pushEnable(); }, pushAskNo: () => this.setState({ pushAsk: false }),
+      pushAskYes: () => { this.setState({ pushAsk: false }); this.pushEnable(); }, pushAskNo: () => { this.pushLS("gc_push_later", String(Date.now())); this.setState({ pushAsk: false }); },
       pushRow: !!s.syncStatus && !!s.pushState && s.pushState !== "unsupported",
       pushLabel: s.pushState === "on" ? "Rappels sur l'iPhone : activés" : s.pushState === "install" ? "Rappels : installe l'app sur l'écran d'accueil d'abord" : "Rappels sur l'iPhone : désactivés",
       pushIsOn: s.pushState === "on", pushIsOff: s.pushState === "off",
